@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Generated at build time from public/scares/
+public/scares/manifest.json
+
+# Playwright / smoke test artefacts
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log
+
+# NOTE: .kiro/ must never be ignored; the hackathon requires it in the repo.
