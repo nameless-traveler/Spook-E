@@ -169,3 +169,31 @@
 }
 @keyframes chess-flame { 0%, 100% { transform: scale(1, 1) rotate(-1deg); } 40% { transform: scale(0.92, 1.08) rotate(2deg); } 70% { transform: scale(1.05, 0.95) rotate(-2deg); } }
 @keyframes chess-breathe { 0%, 100% { opacity: 1; } 35% { opacity: 0.8; } 70% { opacity: 0.7; } }
+
+/* ---------- Possession: a ghost of a piece slides out and back (visual only) ---------- */
+.board-wrap { --cell: calc((var(--size) - 2 * var(--frame)) / 8); }
+.square.possessed .piece { opacity: 0.18; transition: opacity 0.25s ease; }
+.phantom-piece {
+  position: absolute; z-index: 4; pointer-events: none; display: grid; place-items: center;
+  left: calc(var(--frame) + var(--fc) * var(--cell)); top: calc(var(--frame) + var(--fr) * var(--cell));
+  width: var(--cell); height: var(--cell); font-size: calc(var(--cell) * 0.8); line-height: 1;
+  font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif;
+  opacity: 0; animation: phantom-move 1.6s ease-in-out forwards;
+}
+.phantom-piece.bone { color: rgba(239, 231, 210, 0.85); text-shadow: 0 0 14px rgba(143, 255, 208, 0.85), 0 0 2px #000; }
+.phantom-piece.blood { color: rgba(208, 16, 42, 0.85); text-shadow: 0 0 14px rgba(143, 255, 208, 0.85), 0 0 2px #000; }
+@keyframes phantom-move {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 0.85; transform: translate(0, -4%); }
+  42% { opacity: 0.85; transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
+  62% { opacity: 0.8; transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
+  90% { opacity: 0.6; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(0, 0); }
+}
+@keyframes phantom-fade {
+  0%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
+  40%, 60% { opacity: 0.75; transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phantom-piece { animation-name: phantom-fade; }
+}

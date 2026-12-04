@@ -4,7 +4,7 @@
 - [x] 2. Room layer: parlour, cellar, crypt; candles, portrait eyes, screen fades; house copy on the menu (R1)
 - [x] 3. Ghost opponent with moods, the antique board on a table with a candle, and the parlour window (rain, moonlight) (R2, R1)
 - [x] 4. Omen scheduler + director + the Watcher (in the window or the doorway) + the Disturbance (lights gutter) + `omen` shortcut (R3, R4)
-- [ ] 5. Possession in chess (R5)
+- [x] 5. Possession in chess (R5)
 - [ ] 6. Prologue (R6)
 - [ ] 7. The house remembers (R7)
 - [ ] 8. Presentation: hero image, GIF, README, Kiro write-up, review, submission check

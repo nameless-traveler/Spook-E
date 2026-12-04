@@ -112,6 +112,35 @@ try {
     );
     if (after !== fenBefore) throw new Error('board changed during the scare');
   });
+  await step('omens: typing "omen" shows the Watcher and a possession, and the board does not change', async () => {
+    const labels = () =>
+      page.evaluate(() => Array.from(document.querySelectorAll('[data-square]')).map((e) => e.getAttribute('aria-label')).join('|'));
+    const before = await labels();
+    await page.mouse.move(560, 470);
+    const seen = new Set();
+    for (let i = 0; i < 8 && !(seen.has('watcher') && seen.has('possession')); i++) {
+      await page.keyboard.type('omen');
+      await page.waitForTimeout(700);
+      const kind = await page.evaluate(() =>
+        document.querySelector('[data-testid="watcher"]') ? 'watcher'
+          : document.querySelector('[data-testid="phantom"]') ? 'possession'
+          : document.querySelector('.house-dim') ? 'disturbance' : null,
+      );
+      if (kind && !seen.has(kind)) {
+        // the Watcher fades in slowly; the phantom is mid-slide right now
+        if (kind === 'watcher') await page.waitForTimeout(800);
+        await page.screenshot({ path: join(outDir, `13-omen-${kind}.png`) });
+      }
+      if (kind) seen.add(kind);
+      await page.waitForFunction(
+        () => !document.querySelector('[data-testid="watcher"], [data-testid="phantom"], .house-dim'),
+        null,
+        { timeout: 6000 },
+      );
+    }
+    if (!seen.has('watcher') || !seen.has('possession')) throw new Error(`saw only: ${[...seen].join(', ')}`);
+    if ((await labels()) !== before) throw new Error('board changed during an omen');
+  });
   await step('crypt imports a clip and the count goes up', async () => {
     await page.getByRole('button', { name: /Leave/ }).click();
     await page.getByRole('button', { name: /Crypt of Clips/ }).click();

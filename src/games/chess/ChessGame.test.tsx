@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ChessGame, MIN_THINK_MS } from './ChessGame';
+import { ChessGame, MIN_THINK_MS, PHANTOM_MS } from './ChessGame';
 import type { GamePhase } from '../types';
 
 function setup(paused = false) {
@@ -62,5 +62,41 @@ describe('Haunted Chess', () => {
     fireEvent.click(screen.getByText(/Resign/));
     expect(screen.getByText('You fled the board')).toBeInTheDocument();
     expect(phases.at(-1)).toBe('over');
+  });
+
+  // haunted-house R5: a possession is purely visual
+  it('a possession shows a phantom but changes nothing, and a real click still moves', async () => {
+    const props = { paused: false, gameVolume: 0, onPhaseChange: () => {}, onExit: () => {} };
+    const { rerender } = render(<ChessGame {...props} omen={null} />);
+    fireEvent.click(screen.getByLabelText(/Bone \(white\)/));
+    fireEvent.click(screen.getByText('Begin the séance'));
+    const labels = () => Array.from(document.querySelectorAll('[data-square]')).map((e) => e.getAttribute('aria-label'));
+    const before = labels();
+    rerender(<ChessGame {...props} omen={{ kind: 'possession', key: 1 }} />);
+    expect(screen.getByTestId('phantom')).toBeInTheDocument();
+    expect(labels()).toEqual(before);
+    expect(pieceCount()).toBe(32);
+    // the phantom vanishes on its own
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, PHANTOM_MS + 100));
+    });
+    expect(screen.queryByTestId('phantom')).toBeNull();
+    expect(labels()).toEqual(before);
+    // a second omen, interrupted by a real move
+    rerender(<ChessGame {...props} omen={{ kind: 'possession', key: 2 }} />);
+    expect(screen.getByTestId('phantom')).toBeInTheDocument();
+    fireEvent.click(sq('e2'));
+    expect(screen.queryByTestId('phantom')).toBeNull();
+    fireEvent.click(sq('e4'));
+    expect(sq('e4')).toHaveAttribute('aria-label', expect.stringContaining('bone pawn'));
+  });
+
+  it('ignores a possession while paused or during setup', () => {
+    const props = { gameVolume: 0, onPhaseChange: () => {}, onExit: () => {} };
+    const { rerender } = render(<ChessGame {...props} paused={false} omen={{ kind: 'possession', key: 1 }} />);
+    expect(screen.queryByTestId('phantom')).toBeNull();
+    fireEvent.click(screen.getByText('Begin the séance'));
+    rerender(<ChessGame {...props} paused omen={{ kind: 'possession', key: 2 }} />);
+    expect(screen.queryByTestId('phantom')).toBeNull();
   });
 });

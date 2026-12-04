@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 import type { GameProps } from '../types';
 import type { Level } from './engine';
@@ -6,10 +6,14 @@ import { createEngineClient, type EngineClient } from './engineClient';
 import { playBoardSound } from './sounds';
 import { GhostOpponent } from './GhostOpponent';
 import { ghostMood } from './ghost';
+import { pickPhantomMove, type PhantomMove } from './phantom';
 import './chess.css';
 
 /** The opponent always "thinks" at least this long, so its replies feel deliberate. */
 export const MIN_THINK_MS = 450;
+
+/** A possession lasts this long: the piece slides out, waits, and slides back. */
+export const PHANTOM_MS = 1600;
 
 const GLYPH: Record<PieceSymbol, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const NAME: Record<PieceSymbol, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
@@ -46,7 +50,7 @@ function resultFor(chess: Chess, player: Color): Result | null {
   return null;
 }
 
-export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
+export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps) {
   const [stage, setStage] = useState<Stage>('setup');
   const [level, setLevel] = useState<Level>('beginner');
   const [colorChoice, setColorChoice] = useState<ColorChoice>('w');
@@ -56,6 +60,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
   const [selected, setSelected] = useState<Square | null>(null);
   const [pendingReply, setPendingReply] = useState<{ fen: string; move: { from: string; to: string; promotion?: string } } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [phantom, setPhantom] = useState<(PhantomMove & { key: number }) | null>(null);
   const engineRef = useRef<EngineClient | null>(null);
   const volumeRef = useRef(gameVolume);
   useEffect(() => {
@@ -136,6 +141,31 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
     applyMove(from, to, promotion);
   }, [pendingReply, paused, stage, applyMove]);
 
+  // Possession (haunted-house R5): a piece seems to move by itself, then returns.
+  // Computed from a copy of the position; the real game is never touched.
+  const omenKey = omen?.kind === 'possession' ? omen.key : null;
+  const possessable = useRef(false);
+  possessable.current = stage === 'playing' && !paused && selected === null && chessRef.current.turn() === player;
+  useEffect(() => {
+    if (omenKey === null || !possessable.current) return;
+    const move = pickPhantomMove(chessRef.current.fen(), Math.random);
+    if (!move) return;
+    setPhantom({ ...move, key: omenKey });
+    const t = window.setTimeout(() => setPhantom(null), PHANTOM_MS);
+    const sound = window.setTimeout(() => playBoardSound('move', volumeRef.current * 0.35), PHANTOM_MS * 0.4);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(sound);
+    };
+  }, [omenKey]);
+  // A pause, a real move or a new game dispels it.
+  useEffect(() => {
+    if (paused) setPhantom(null);
+  }, [paused]);
+  useEffect(() => {
+    setPhantom(null);
+  }, [fen, stage]);
+
   function start() {
     const c: Color = colorChoice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : colorChoice;
     chessRef.current = new Chess();
@@ -191,6 +221,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
   }, [history, player]);
 
   function onSquare(square: Square) {
+    setPhantom(null);
     if (paused || stage !== 'playing' || turn !== player) return;
     if (selected && legalTargets.has(square)) {
       applyMove(selected, square);
@@ -302,6 +333,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
                   isTarget ? (isCapture ? 'target capture' : 'target') : '',
                   lastMove && (lastMove.from === sq || lastMove.to === sq) ? 'last' : '',
                   checkSquare === sq ? 'check' : '',
+                  phantom && phantom.from === sq ? 'possessed' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');
@@ -336,6 +368,9 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
               })}
             </div>
           ))}
+          {phantom ? (
+            <PhantomPiece key={phantom.key} move={phantom} files={files} ranks={ranks} />
+          ) : null}
           {stage === 'over' && result ? (
             <div className={`board-veil ${result.outcome}`} role="status">
               <h3 className="display">{result.title}</h3>
@@ -388,6 +423,21 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
         </div>
       </aside>
     </div>
+  );
+}
+
+/** The possessed piece's ghost: decorative, never a real move, never focusable. */
+function PhantomPiece({ move, files, ranks }: { move: PhantomMove; files: string[]; ranks: number[] }) {
+  const fc = files.indexOf(move.from[0]);
+  const fr = ranks.indexOf(Number(move.from[1]));
+  const tc = files.indexOf(move.to[0]);
+  const tr = ranks.indexOf(Number(move.to[1]));
+  const style = { '--fc': fc, '--fr': fr, '--dx': tc - fc, '--dy': tr - fr } as CSSProperties;
+  return (
+    <span className={`phantom-piece ${move.color === 'w' ? 'bone' : 'blood'}`} style={style} aria-hidden="true" data-testid="phantom">
+      {GLYPH[move.piece]}
+      {'\uFE0E'}
+    </span>
   );
 }
 
