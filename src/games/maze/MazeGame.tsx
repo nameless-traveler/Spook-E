@@ -388,6 +388,21 @@ export function MazeGame({ paused, gameVolume, onPhaseChange }: GameProps) {
         </div>
       </div>
 
+      {stage === 'playing' ? (
+        <p className="maze-hint" data-testid="maze-hint">
+          <span className="hint-keys">
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>
+            <kbd>←</kbd>
+            <kbd>→</kbd> or <kbd>W</kbd>
+            <kbd>A</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd> to move
+          </span>
+          <span className="hint-touch">Tap the arrows to move</span>
+        </p>
+      ) : null}
+
       <div className="dpad" aria-label="Move">
         {(
           [

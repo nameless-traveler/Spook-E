@@ -49,6 +49,15 @@
 .dpad-right { grid-area: right; }
 @media (hover: hover) and (pointer: fine) { .dpad { display: none; } }
 
+/* One quiet line of help under the maze: keys on desktop, the d-pad on touch screens. */
+.maze-hint { margin: 0; font-size: 0.85rem; color: rgba(185, 178, 161, 0.75); letter-spacing: 0.02em; }
+.maze-hint kbd { font-size: 0.75rem; padding: 0 0.3rem; margin: 0 0.06rem; opacity: 0.85; }
+.hint-touch { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .hint-keys { display: none; }
+  .hint-touch { display: inline; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .maze-veil { animation: none; }
 }
