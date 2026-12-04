@@ -64,6 +64,7 @@ describe('omen scheduler (haunted-house R3, scare-rules 10–12)', () => {
           } else if (op.t === 'force') {
             const f = forceOmen(s, op.scaring);
             if (s.showing || op.scaring) expect(f).toBeNull();
+            expect(forceOmen(s, op.scaring, false)).toBeNull();
             if (f) s = f;
           } else {
             s = omenNewRound(s);

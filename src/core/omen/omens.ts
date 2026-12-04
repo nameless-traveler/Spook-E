@@ -81,9 +81,9 @@ export function endOmen(state: OmenState, rng: Rng): OmenState {
   return { ...state, showing: false, nextAtMs: state.activeMs + omenGapMs(rng) };
 }
 
-/** Force an omen now (dev word). Null while one is showing or a scare runs. */
-export function forceOmen(state: OmenState, scaring: boolean): OmenState | null {
-  return state.showing || scaring ? null : { ...state, showing: true };
+/** Force an omen now (dev word). Null while one is showing, a scare runs, or play is not counting. */
+export function forceOmen(state: OmenState, scaring: boolean, counting = true): OmenState | null {
+  return state.showing || scaring || !counting ? null : { ...state, showing: true };
 }
 
 export function omenNewRound(state: OmenState): OmenState {

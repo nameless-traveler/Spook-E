@@ -145,17 +145,18 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
   // Computed from a copy of the position; the real game is never touched.
   const omenKey = omen?.kind === 'possession' ? omen.key : null;
   const possessable = useRef(false);
-  possessable.current = stage === 'playing' && !paused && selected === null && chessRef.current.turn() === player;
+  possessable.current = stage === 'playing' && !paused && selected === null;
+  const phantomSoundRef = useRef(0);
   useEffect(() => {
     if (omenKey === null || !possessable.current) return;
     const move = pickPhantomMove(chessRef.current.fen(), Math.random);
     if (!move) return;
     setPhantom({ ...move, key: omenKey });
     const t = window.setTimeout(() => setPhantom(null), PHANTOM_MS);
-    const sound = window.setTimeout(() => playBoardSound('move', volumeRef.current * 0.35), PHANTOM_MS * 0.4);
+    phantomSoundRef.current = window.setTimeout(() => playBoardSound('move', volumeRef.current * 0.35), PHANTOM_MS * 0.4);
     return () => {
       window.clearTimeout(t);
-      window.clearTimeout(sound);
+      window.clearTimeout(phantomSoundRef.current);
     };
   }, [omenKey]);
   // A pause, a real move or a new game dispels it.
@@ -222,6 +223,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
 
   function onSquare(square: Square) {
     setPhantom(null);
+    window.clearTimeout(phantomSoundRef.current);
     if (paused || stage !== 'playing' || turn !== player) return;
     if (selected && legalTargets.has(square)) {
       applyMove(selected, square);

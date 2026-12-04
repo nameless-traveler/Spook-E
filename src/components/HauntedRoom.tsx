@@ -52,6 +52,7 @@ export function HauntedRoom({ scene, doorway, outside, edge, disturbed = false, 
       {scene === 'parlour' ? <div className="spectral-mist" /> : null}
       <div className="grain" />
       <div className="vignette" />
+      <div className="room-dim" />
       <div className="room-edge">{edge}</div>
     </div>
   );

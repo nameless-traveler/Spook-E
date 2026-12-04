@@ -18,7 +18,9 @@ export function MainMenu({ games, scareCount, greeting, onPlay, onCrypt, onSetti
     <main className="screen menu">
       <header className="menu-hero center">
         <img className="menu-logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={100} height={100} />
-        <h1 className="title flicker">{BRAND.name}</h1>
+        <h1 className="title flicker" tabIndex={-1}>
+          {BRAND.name}
+        </h1>
         <p className="house-sub">{BRAND.subtitle}</p>
         <p className="tagline">{BRAND.tagline}</p>
         {greeting ? (

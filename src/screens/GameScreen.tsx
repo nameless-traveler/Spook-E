@@ -16,7 +16,7 @@ function prefersReducedMotion(): boolean {
 }
 
 function watcherSpot(): WatcherSpot {
-  if (typeof window === 'undefined' || window.innerWidth < 700) return 'edge';
+  if (typeof window === 'undefined' || window.matchMedia?.('(max-width: 700px)').matches) return 'edge';
   return Math.random() < 0.6 ? 'window' : 'doorway';
 }
 

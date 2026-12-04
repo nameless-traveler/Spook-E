@@ -90,7 +90,7 @@ const LINES: Record<string, Record<Outcome, string>> = {
 export function greeting(m: HouseMemory): string {
   let line: string;
   if (m.last) line = LINES[m.last.game]?.[m.last.outcome] ?? 'You came back. The house remembers your last game.';
-  else if (m.visits <= 1) line = 'Someone new. Sit, and stay a while.';
+  else if (m.visits <= 1 && m.scaresSurvived === 0) line = 'Someone new. Sit, and stay a while.';
   else line = 'You came back.';
   if (m.scaresSurvived > 0) {
     line += ` ${m.scaresSurvived} ${m.scaresSurvived === 1 ? 'scare' : 'scares'} survived.`;

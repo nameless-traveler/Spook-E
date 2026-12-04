@@ -124,7 +124,7 @@ export function useOmenDirector({ counting, scaring, kinds, rng = Math.random }:
       buffer = (buffer + e.key.toLowerCase()).slice(-DEV_OMEN_WORD.length);
       if (buffer !== DEV_OMEN_WORD) return;
       buffer = '';
-      const forced = forceOmen(getState(), live.current.scaring);
+      const forced = forceOmen(getState(), live.current.scaring, live.current.counting);
       if (!forced) return;
       stateRef.current = forced;
       if (!show()) stateRef.current = endOmen(forced, live.current.rng);

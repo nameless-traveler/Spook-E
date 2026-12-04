@@ -168,6 +168,7 @@ hr.rule { border: 0; height: 1px; width: 100%; background: linear-gradient(90deg
 /* ---------- main menu ---------- */
 .menu { display: flex; flex-direction: column; gap: 2rem; align-items: center; }
 .menu-hero { padding-top: clamp(1rem, 5vh, 3rem); }
+.menu-hero h1:focus { outline: none; box-shadow: none; }
 .menu-logo { width: clamp(72px, 11vw, 100px); height: auto; margin-bottom: -0.5rem; animation: hover-ghost 6s ease-in-out infinite; }
 @keyframes hover-ghost { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .menu-logo { animation: none; } }

@@ -20,6 +20,20 @@ and their screams are synthesised with the Web Audio API at runtime, by code in
 `public/logo.svg` and `public/favicon.svg` (the ghost) are original hand-written SVG made for this
 project. MIT (this repository).
 
+## The house (room art, the spirit, omens, prologue)
+
+The parlour (damask wallpaper, wainscot, candles, the rainy window, the portrait of "the first
+owner", the doorway), the cellar and crypt walls, the spirit at the chess table, the Watcher, the
+possessed piece and the opening doors are all original CSS and inline SVG written for this
+project, in `src/components/`, `src/styles/room.css`, `src/styles/prologue.css` and
+`src/games/chess/`. The clock tick in the prologue is synthesised with the Web Audio API.
+No image, video or audio files are involved. MIT (this repository).
+
+## README media
+
+`docs/media/hero.png`, `docs/media/gameplay.gif` and `docs/media/scare.png` are screenshots and a
+screen recording of this app, made by `scripts/capture-media.mjs`. MIT (this repository).
+
 ## Fonts
 
 | Font | Use | Licence |

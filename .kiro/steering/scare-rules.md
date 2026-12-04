@@ -21,9 +21,11 @@
 
 ## Omens (the house's quiet voice)
 
-10. **An omen is not a scare and changes nothing:** omens (the Watcher, Possession) never go
-    full-screen, never pause the game and never change game state, legal moves, history, input or
-    saved data. Possession is computed from a *copy* of the position.
+10. **An omen is not a scare and changes nothing:** omens (the Watcher, the Disturbance,
+    Possession) never take over the screen, never pause the game and never change game state,
+    legal moves, history, input or saved data. Possession is computed from a *copy* of the
+    position. The Disturbance only gutters the room's candles and lightly dims the page (≤ 35 %,
+    ≤ 1.6 s, darkening only, never blocks input); it is skipped under reduced motion.
 11. **Same counting rules, own schedule:** omens count down only while `'playing'`, not paused, tab
     visible and no scare active. Gaps are random in `[OMEN_MIN_GAP_SEC, OMEN_MAX_GAP_SEC]`
     (`src/config/omen.config.ts`), with their own grace period and a cool-down after each scare.

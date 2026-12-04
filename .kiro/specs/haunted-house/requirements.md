@@ -42,8 +42,11 @@ scares, so that the tension never becomes a predictable rhythm.
 5. The omen schedule SHALL be independent of the scare schedule: the scare scheduler's state is
    never read or written by omens.
 6. Typing `omen` during a game SHALL force an omen (testing and the demo video), unless a scare or
-   another omen is active.
-7. Omen kinds: `watcher` (parlour scenes only) plus the kinds a game lists in `meta.omens`.
+   another omen is active, or play is not counting (paused, hidden, setup or over).
+7. Omen kinds: `watcher` (parlour scenes only), `disturbance` (every scene except the cellar, never
+   under reduced motion) plus the kinds a game lists in `meta.omens`.
+8. The Disturbance SHALL gutter the room's candles and dim the page by at most 35 % for at most
+   1.6 s, darkening only, without blocking input.
 
 ### R4 The Watcher
 1. A faint silhouette SHALL appear at the edge of the parlour and fade away when the pointer comes

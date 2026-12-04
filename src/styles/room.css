@@ -254,9 +254,14 @@
   position: fixed; inset: 0; z-index: 30; pointer-events: none; background: #000; opacity: 0;
   animation: house-dim 1.6s ease-in-out forwards;
 }
-@keyframes house-dim { 0% { opacity: 0; } 14% { opacity: 0.5; } 32% { opacity: 0.12; } 52% { opacity: 0.58; } 76% { opacity: 0.2; } 100% { opacity: 0; } }
+/* Over the game the dim is light (35 % at most) and never takes input. */
+@keyframes house-dim { 0% { opacity: 0; } 14% { opacity: 0.3; } 32% { opacity: 0.08; } 52% { opacity: 0.35; } 76% { opacity: 0.12; } 100% { opacity: 0; } }
+/* In the room itself the lights nearly go out. */
+.room-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+.room.disturbed .room-dim { animation: room-dim 1.6s ease-in-out forwards; }
+@keyframes room-dim { 0% { opacity: 0; } 14% { opacity: 0.7; } 32% { opacity: 0.2; } 52% { opacity: 0.8; } 76% { opacity: 0.3; } 100% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .watcher.fleeing { transform: none; }
-  .house-dim { display: none; }
+  .house-dim, .room-dim { display: none; }
 }

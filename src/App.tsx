@@ -66,7 +66,11 @@ function Router() {
       setPrologue(true);
     }
   }, [remember]);
-  const endPrologue = useCallback(() => setPrologue(false), []);
+  const endPrologue = useCallback(() => {
+    setPrologue(false);
+    // Give keyboard users a place to start once the doors are open.
+    window.setTimeout(() => document.querySelector<HTMLElement>('.menu h1')?.focus(), 0);
+  }, []);
 
   const house = useMemo<HouseApi>(
     () => ({

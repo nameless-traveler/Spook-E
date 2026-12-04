@@ -46,7 +46,7 @@ export function Watcher({ spot, onGone }: { spot: WatcherSpot; onGone: () => voi
 
   return (
     <div ref={ref} className={`watcher ${spot}${fleeing ? ' fleeing' : ''}`} data-testid="watcher">
-      <svg viewBox="0 0 100 160" width="100%" height="100%" focusable="false">
+      <svg viewBox="0 0 100 160" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" focusable="false">
         <path
           className="watcher-body"
           d="M50 6 C 64 6, 70 18, 69 32 C 68 44, 62 50, 60 54 C 78 58, 90 70, 94 92 L 100 160 L 0 160 L 6 92 C 10 70, 22 58, 40 54 C 38 50, 32 44, 31 32 C 30 18, 36 6, 50 6 Z"

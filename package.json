@@ -22,6 +22,7 @@
     "check": "npm run typecheck && npm run lint",
     "new-game": "node scripts/new-game.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "capture": "node scripts/capture-media.mjs",
     "submission:check": "node scripts/submission-check.mjs"
   },
   "dependencies": {
