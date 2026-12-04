@@ -1,8 +1,15 @@
-# Product: Spook-E
+# Product: Spook-E — The House That Plays Back
 
-Spook-E is a small collection of light browser games (Haunted Chess and Flashlight Maze so far) that is
-haunted. While you play, full-screen jump scares strike at random, unpredictable moments.
-When a scare ends, the game resumes exactly where it was.
+Spook-E is a haunted house that happens to contain games. **The house is the central character.**
+It watches the player, remembers their games and occasionally interferes.
+
+- **The Parlour (Haunted Chess):** an encounter with the spirit that sits across the table.
+- **The Cellar (Flashlight Maze):** an exploration of the house in the dark.
+- **The Crypt (Crypt of Clips):** the house's collection of memories, the faces that may return.
+- **House Rules (Settings):** how the house behaves.
+- **Scares** are the house's loudest way of speaking: full-screen jump scares at random,
+  unpredictable moments. **Omens** are its quiet ways: the Watcher, a possessed chess piece.
+  When either ends, the game resumes exactly where it was.
 
 - Hackathon: Kiroween 2026, category **Costume Contest** ("a haunting user interface that's
   polished and unforgettable"). Design quality is judged as heavily as function.

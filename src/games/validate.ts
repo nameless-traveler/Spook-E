@@ -1,4 +1,4 @@
-import type { GameModule } from './types';
+import { GAME_OMEN_KINDS, SCENES, type GameMeta, type GameModule, type Scene } from './types';
 
 export type ValidationResult = { ok: true; game: GameModule } | { ok: false; reason: string };
 
@@ -32,7 +32,13 @@ export function validateGameModule(mod: unknown, path: string): ValidationResult
     const C = m.Component;
     const isComponent = typeof C === 'function' || (typeof C === 'object' && C !== null && '$$typeof' in C);
     if (!isComponent) return { ok: false, reason: 'missing `Component` export' };
-    return { ok: true, game: { meta: { ...(meta as unknown as GameModule['meta']) }, Component: C as GameModule['Component'] } };
+    const clean = { ...(meta as unknown as GameMeta) };
+    // Optional fields: normalise, never reject.
+    clean.scene = SCENES.includes(meta.scene as Scene) ? (meta.scene as Scene) : 'parlour';
+    clean.omens = Array.isArray(meta.omens)
+      ? GAME_OMEN_KINDS.filter((k) => (meta.omens as unknown[]).includes(k))
+      : [];
+    return { ok: true, game: { meta: clean, Component: C as GameModule['Component'] } };
   } catch (err) {
     return { ok: false, reason: `validation crashed: ${String(err)}` };
   }

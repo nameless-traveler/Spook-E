@@ -8,6 +8,8 @@ export const meta: GameMeta = {
   description: 'A quiet game of chess against something that is not quite a person. Beginner to Hard.',
   icon: '♞',
   order: 1,
+  scene: 'parlour',
+  omens: ['possession'],
 };
 
 export const Component: ComponentType<GameProps> = ChessGame;

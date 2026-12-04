@@ -18,3 +18,15 @@
 8. **Copyright:** only clips we own or that are licensed for redistribution go in `public/scares/`,
    each listed in `CREDITS.md`. The clip-added hook warns when a credit is missing.
 9. **Dev shortcut:** typing `boo` during a game forces a scare (for testing and the demo video).
+
+## Omens (the house's quiet voice)
+
+10. **An omen is not a scare and changes nothing:** omens (the Watcher, Possession) never go
+    full-screen, never pause the game and never change game state, legal moves, history, input or
+    saved data. Possession is computed from a *copy* of the position.
+11. **Same counting rules, own schedule:** omens count down only while `'playing'`, not paused, tab
+    visible and no scare active. Gaps are random in `[OMEN_MIN_GAP_SEC, OMEN_MAX_GAP_SEC]`
+    (`src/config/omen.config.ts`), with their own grace period and a cool-down after each scare.
+    The omen scheduler never reads or writes the scare scheduler's state.
+12. **Scares win:** at most one omen at a time, none during a scare, and a showing omen is cancelled
+    the moment a scare starts. Typing `omen` during a game forces one (testing and the demo video).

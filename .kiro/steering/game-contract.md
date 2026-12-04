@@ -13,8 +13,14 @@ export const Component: ComponentType<GameProps> = ChessGame;
 | --- | --- |
 | `paused: boolean` | true during a scare, the pause menu or a hidden tab. While true the game must freeze **everything**: timers, animation loops, AI moves, sounds, input. When it flips back, continue exactly where it was. |
 | `gameVolume: number` | 0–1, the user's game-sound slider. Never use it for scares. |
-| `onPhaseChange(phase)` | report `'setup' \| 'playing' \| 'over'`. Scares only count down during `'playing'`; entering `'playing'` from another phase starts a new round (15 s grace). Default phase is `'playing'`. |
+| `onPhaseChange(phase, result?)` | report `'setup' \| 'playing' \| 'over'`. Scares only count down during `'playing'`; entering `'playing'` from another phase starts a new round (15 s grace). Default phase is `'playing'`. With `'over'` a game MAY pass `{ outcome: 'win' \| 'loss' \| 'draw' }` so the house remembers it. |
 | `onExit()` | return to the main menu. |
+| `omen?` | optional. `{ kind, key }` when the house sends an omen the game declared in `meta.omens` (a new `key` per omen), otherwise `null`/absent. The game shows a purely visual effect and **must not change any game state** because of it. Ignore it when not playing. |
+
+Optional `meta` fields (validated; bad values fall back to defaults, never reject the game):
+
+- `scene?: 'parlour' | 'cellar' | 'crypt'` — the room drawn behind the game (default `parlour`).
+- `omens?: readonly 'possession'[]` — game-specific omens it knows how to show (default none).
 
 Rules:
 
