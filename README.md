@@ -9,7 +9,7 @@ starts again.
 
 Built for **Kiroween 2026**, category **Costume Contest**, with [Kiro](https://kiro.dev).
 
-- **Live demo:** _GitHub Pages link goes here once the repo is published_
+- **Live demo:** https://nameless-traveler.github.io/Spook-E/
 - **Demo video:** _YouTube link goes here_
 
 > ## ⚠ Content warning
