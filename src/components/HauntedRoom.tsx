@@ -7,19 +7,27 @@ interface Props {
   scene: RoomScene;
   /** Something standing in the parlour doorway (the Watcher). */
   doorway?: ReactNode;
+  /** Something outside the parlour window (the Watcher). */
+  outside?: ReactNode;
+  /** The lights gutter (the Disturbance omen). */
+  disturbed?: boolean;
+  /** A game is being played: keep the walls clear of the game's controls. */
+  busy?: boolean;
 }
 
 /**
  * The house itself: the room drawn behind every screen. Purely decorative
  * (aria-hidden, no pointer events). Only transform and opacity are animated.
  */
-export function HauntedRoom({ scene, doorway }: Props) {
+export function HauntedRoom({ scene, doorway, outside, disturbed = false, busy = false }: Props) {
   return (
-    <div className={`room ${scene}`} aria-hidden="true" data-scene={scene}>
+    <div className={`room ${scene}${disturbed ? ' disturbed' : ''}${busy ? ' busy' : ''}`} aria-hidden="true" data-scene={scene}>
       <div className="room-wall" />
       {scene === 'parlour' ? (
         <>
+          <div className="moon-shaft" />
           <div className="wainscot" />
+          <ParlourWindow>{outside}</ParlourWindow>
           <Portrait />
           <div className="doorway">
             <div className="doorway-depth" />
@@ -39,8 +47,29 @@ export function HauntedRoom({ scene, doorway }: Props) {
       {scene === 'cellar' ? <div className="grate-light" /> : null}
       <div className="fog-layer two" />
       <div className="fog-layer one" />
+      {scene === 'parlour' ? <div className="spectral-mist" /> : null}
       <div className="grain" />
       <div className="vignette" />
+      <div className="room-dim" />
+    </div>
+  );
+}
+
+/** A tall window: moonlight, clouds and rain. Whatever stands outside is passed as children. */
+function ParlourWindow({ children }: { children?: ReactNode }) {
+  return (
+    <div className="parlour-window">
+      <div className="window-sky">
+        <div className="window-moon" />
+        <div className="window-cloud" />
+        <div className="window-outside">{children}</div>
+        <div className="window-rain" />
+        <div className="window-rain far" />
+      </div>
+      <div className="window-bars" />
+      <div className="window-sill" />
+      <div className="curtain left" />
+      <div className="curtain right" />
     </div>
   );
 }

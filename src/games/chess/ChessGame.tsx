@@ -4,6 +4,8 @@ import type { GameProps } from '../types';
 import type { Level } from './engine';
 import { createEngineClient, type EngineClient } from './engineClient';
 import { playBoardSound } from './sounds';
+import { GhostOpponent } from './GhostOpponent';
+import { ghostMood } from './ghost';
 import './chess.css';
 
 /** The opponent always "thinks" at least this long, so its replies feel deliberate. */
@@ -262,11 +264,27 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
 
   const moveRows: [string, string | undefined][] = [];
   for (let i = 0; i < history.length; i += 2) moveRows.push([history[i].san, history[i + 1]?.san]);
+  const inCheck = chess.inCheck();
+  const mood = ghostMood({
+    stage,
+    thinking,
+    playerInCheck: inCheck && turn === player,
+    aiInCheck: inCheck && turn === aiColor,
+    outcome: result?.outcome,
+  });
+  // The spirit's last move leaves a puff of smoke where it left and a wisp where it landed.
+  const spiritMove = lastMove && lastMove.color === aiColor ? lastMove : null;
 
   return (
     <div className="chess-layout">
       <div className="board-wrap">
-        <CapturedRow pieces={captured.byAi} color={player} label="Taken by the spirit" />
+        <GhostOpponent mood={mood} />
+        <div className="chess-table">
+          <div className="table-candle" aria-hidden="true">
+            <div className="table-candle-glow" />
+            <div className="table-candle-flame" />
+            <div className="table-candle-wax" />
+          </div>
         <div className={`board${thinking ? ' thinking' : ''}`} role="grid" aria-label="Chess board">
           {ranks.map((rank, ri) => (
             <div className="board-row" role="row" key={rank}>
@@ -307,6 +325,12 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
                     ) : null}
                     {fi === 0 ? <span className="coord rank-label">{rank}</span> : null}
                     {ri === 7 ? <span className="coord file-label">{file}</span> : null}
+                    {spiritMove && spiritMove.from === sq ? (
+                      <span key={`puff-${history.length}`} className="spirit-puff" aria-hidden="true" />
+                    ) : null}
+                    {spiritMove && spiritMove.to === sq ? (
+                      <span key={`land-${history.length}`} className="spirit-land" aria-hidden="true" />
+                    ) : null}
                   </button>
                 );
               })}
@@ -327,7 +351,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
             </div>
           ) : null}
         </div>
-        <CapturedRow pieces={captured.byPlayer} color={player === 'w' ? 'b' : 'w'} label="Taken by you" />
+        </div>
       </div>
 
       <aside className="chess-side panel stack">
@@ -337,6 +361,12 @@ export function ChessGame({ paused, gameVolume, onPhaseChange }: GameProps) {
         <div className="row small muted">
           <span className="badge">{LEVEL_INFO[level].title}</span>
           <span className="badge">You play {player === 'w' ? 'Bone' : 'Blood'}</span>
+        </div>
+        <div className="ledger-captures">
+          <span className="ledger-label">Taken by the spirit</span>
+          <CapturedRow pieces={captured.byAi} color={player} label="Taken by the spirit" />
+          <span className="ledger-label">Taken by you</span>
+          <CapturedRow pieces={captured.byPlayer} color={player === 'w' ? 'b' : 'w'} label="Taken by you" />
         </div>
         <ol className="move-list" aria-label="Moves">
           {moveRows.length === 0 ? <li className="muted">No moves yet.</li> : null}

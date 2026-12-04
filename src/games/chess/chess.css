@@ -18,23 +18,76 @@
 .chess-layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; }
 @media (max-width: 860px) { .chess-layout { grid-template-columns: 1fr; } }
 
-.board-wrap { display: grid; gap: 0.5rem; justify-items: center; }
-.board {
-  --size: min(88vw, 72vh, 640px);
-  position: relative; width: var(--size); height: var(--size); display: grid; grid-template-rows: repeat(8, 1fr);
-  border-radius: 10px; overflow: hidden;
-  border: 10px solid #1a1219;
-  box-shadow: 0 0 0 1px rgba(179, 0, 27, 0.45), 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 60px rgba(179, 0, 27, 0.18);
+/* ---------- the table, the spirit and the board ---------- */
+.board-wrap {
+  --size: min(88vw, 60vh, 600px);
+  --frame: calc(var(--size) * 0.035);
+  position: relative; display: grid; justify-items: center;
+  padding-top: calc(var(--size) * 0.25);
 }
-.board.thinking { box-shadow: 0 0 0 1px rgba(143, 255, 208, 0.35), 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 70px rgba(143, 255, 208, 0.12); }
+.ghost-opponent {
+  position: absolute; top: 0; left: 50%; width: calc(var(--size) * 0.62); height: calc(var(--size) * 0.42);
+  transform: translateX(-50%); z-index: 0; pointer-events: none;
+  transition: opacity 1.2s ease, transform 0.9s ease, filter 0.9s ease;
+  filter: drop-shadow(0 0 18px rgba(143, 255, 208, 0.16));
+}
+.ghost-opponent svg { overflow: visible; display: block; }
+.ghost-sway { transform-origin: 50% 100%; animation: ghost-sway 7s ease-in-out infinite; }
+.ghost-eyes ellipse { fill: #8fffd0; filter: drop-shadow(0 0 4px #8fffd0); transition: fill 0.6s; }
+.ghost-eyes path { fill: none; stroke: #ff4d3d; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 4px #ff4d3d); }
+.ghost-grin { fill: #ff4d3d; opacity: 0; transition: opacity 0.5s; filter: drop-shadow(0 0 4px #b3001b); }
+.ghost-hands path { fill: rgba(232, 226, 208, 0.42); }
+.eyes-pleased { opacity: 0; }
+.ghost-opponent.mood-idle { opacity: 0.78; }
+.ghost-opponent.mood-pondering { opacity: 0.95; transform: translateX(-50%) translateY(calc(var(--size) * 0.025)) scale(1.04); }
+.ghost-opponent.mood-pondering .ghost-eyes ellipse { animation: ghost-think 1.6s ease-in-out infinite; }
+.ghost-opponent.mood-pleased { opacity: 1; filter: drop-shadow(0 0 22px rgba(255, 77, 61, 0.35)); }
+.ghost-opponent.mood-pleased .eyes-open { opacity: 0; }
+.ghost-opponent.mood-pleased .eyes-pleased, .ghost-opponent.mood-pleased .ghost-grin { opacity: 1; }
+.ghost-opponent.mood-wary { opacity: 0.6; transform: translateX(-50%) translateY(calc(var(--size) * -0.02)) scale(0.94); }
+.ghost-opponent.mood-wary .ghost-eyes ellipse { fill: #ffd7cf; ry: 2.4; }
+.ghost-opponent.mood-banished { opacity: 0; transform: translateX(-50%) translateY(calc(var(--size) * -0.12)) scale(1.15); filter: blur(6px); transition-duration: 2.4s; }
+.ghost-opponent.mood-draw { opacity: 0.4; }
+@keyframes ghost-sway { 0%, 100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
+@keyframes ghost-think { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.chess-table { position: relative; z-index: 1; padding: calc(var(--size) * 0.03) calc(var(--size) * 0.1); border-radius: 14px;
+  background:
+    radial-gradient(ellipse 70% 50% at 18% 100%, rgba(255, 170, 80, 0.16), transparent 70%),
+    repeating-linear-gradient(178deg, rgba(0, 0, 0, 0) 0 6px, rgba(0, 0, 0, 0.14) 6px 7px, rgba(0, 0, 0, 0) 7px 15px),
+    linear-gradient(180deg, #3a1d12, #1e0e08);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 200, 150, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.board {
+  position: relative; width: var(--size); height: var(--size); display: grid; grid-template-rows: repeat(8, 1fr);
+  padding: var(--frame); border-radius: 6px;
+  background:
+    linear-gradient(135deg, rgba(255, 210, 160, 0.1), transparent 40%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.18) 5px 6px, rgba(0, 0, 0, 0) 6px 13px),
+    linear-gradient(180deg, #5a2a16, #2e140a);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 74, 0.55), inset 0 0 0 calc(var(--frame) - 2px) rgba(0, 0, 0, 0.12),
+    0 0 0 1px #0d0604, 0 12px 30px rgba(0, 0, 0, 0.7);
+  transition: box-shadow 0.6s ease;
+}
+.board.thinking { box-shadow: inset 0 0 0 1px rgba(143, 255, 208, 0.5), 0 0 0 1px #0d0604, 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 50px rgba(143, 255, 208, 0.12); }
 .board-row { display: grid; grid-template-columns: repeat(8, 1fr); }
+.board-row:first-child .square:first-child { border-top-left-radius: 2px; }
 .square {
   position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center;
-  font-size: calc(var(--size) / 8 * 0.78); line-height: 1;
+  font-size: calc((var(--size) - 2 * var(--frame)) / 8 * 0.8); line-height: 1;
 }
-.square.light { background: radial-gradient(circle at 30% 30%, #4a4150, #3a3240); }
-.square.dark { background: radial-gradient(circle at 70% 70%, #221b27, #17121b); }
-.square.last::before { content: ''; position: absolute; inset: 0; background: rgba(179, 0, 27, 0.22); }
+/* Inlaid squares: aged pale walnut and ebony, lit from the candle on the left. */
+.square.light {
+  background:
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0) 0 3px, rgba(40, 20, 10, 0.12) 3px 4px, rgba(0, 0, 0, 0) 4px 9px),
+    radial-gradient(circle at 25% 30%, #6e5a44, #554432);
+}
+.square.dark {
+  background:
+    repeating-linear-gradient(80deg, rgba(0, 0, 0, 0) 0 4px, rgba(255, 220, 180, 0.03) 4px 5px, rgba(0, 0, 0, 0) 5px 11px),
+    radial-gradient(circle at 70% 70%, #24150e, #160c07);
+}
+.square.last::before { content: ''; position: absolute; inset: 0; background: rgba(179, 0, 27, 0.26); }
 .square.selected::before { content: ''; position: absolute; inset: 0; background: rgba(143, 255, 208, 0.18); box-shadow: inset 0 0 0 3px rgba(143, 255, 208, 0.75); }
 .square.target::after {
   content: ''; position: absolute; width: 34%; height: 34%; border-radius: 50%; z-index: 2;
@@ -51,14 +104,39 @@
 
 .piece { position: relative; z-index: 1; user-select: none; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; transition: transform 0.15s; }
 .square:hover .piece { transform: translateY(-2px) scale(1.04); }
-.piece.bone { color: #efe7d2; text-shadow: 0 0 1px #000, 0 2px 0 #6d6656, 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 18px rgba(232, 226, 208, 0.18); }
-.piece.blood { color: #c3001f; text-shadow: 0 0 1px #000, 0 2px 0 #4a000b, 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 16px rgba(255, 30, 30, 0.45); }
-.coord { position: absolute; font-size: 0.7rem; font-family: var(--font-body); color: rgba(232, 226, 208, 0.45); pointer-events: none; }
+/* Carved look: a lit upper edge, a dark under-cut and a long candle shadow to the lower right. */
+.piece.bone { color: #efe7d2; text-shadow: 0 -1px 0 #fffaf0, 0 0 1px #000, 0 2px 0 #6d6656, 3px 5px 8px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 220, 170, 0.16); }
+.piece.blood { color: #d0102a; text-shadow: 0 -1px 0 #ff6a5a, 0 0 1px #000, 0 2px 0 #3a0008, 3px 5px 8px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 30, 30, 0.45); }
+.coord { position: absolute; font-size: 0.7rem; font-family: var(--font-body); color: rgba(232, 226, 208, 0.5); pointer-events: none; }
 .rank-label { top: 3px; left: 4px; }
 .file-label { bottom: 2px; right: 5px; }
 
-.captured { min-height: 1.8rem; display: flex; flex-wrap: wrap; gap: 0.1rem; width: var(--size, 100%); max-width: min(88vw, 640px); }
-.piece.mini { font-size: 1.5rem; }
+/* The spirit's move: smoke where it left, a wisp where it landed. */
+.spirit-puff, .spirit-land { position: absolute; inset: 12%; border-radius: 50%; pointer-events: none; z-index: 2; opacity: 0; }
+.spirit-puff { background: radial-gradient(circle, rgba(220, 220, 230, 0.55), rgba(200, 200, 220, 0.15) 50%, transparent 70%); animation: spirit-puff 1.4s ease-out; }
+.spirit-land { box-shadow: 0 0 0 2px rgba(143, 255, 208, 0.7), 0 0 18px rgba(143, 255, 208, 0.6); animation: spirit-land 1.2s ease-out; }
+@keyframes spirit-puff { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6) translateY(-30%); } }
+@keyframes spirit-land { 0% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(0.9); } }
+
+/* A candle stub on the table: the light the spirit plays by. */
+.table-candle { position: absolute; left: calc(var(--size) * 0.05 - 7px); bottom: calc(var(--size) * 0.05); width: 14px; height: 46px; z-index: 3; pointer-events: none; }
+.table-candle-wax { position: absolute; left: 2px; bottom: 0; width: 10px; height: 30px; border-radius: 3px 3px 1px 1px; background: linear-gradient(90deg, #8f8570, #e8e2d0 45%, #7c735f); box-shadow: inset 0 3px 0 rgba(255, 240, 210, 0.5), 0 4px 8px rgba(0, 0, 0, 0.6); }
+.table-candle-flame {
+  position: absolute; left: 2px; bottom: 28px; width: 10px; height: 18px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fff7dc 0%, #ffd47e 34%, #ff8a2a 70%, rgba(255, 90, 20, 0) 100%);
+  box-shadow: 0 0 10px 3px rgba(255, 170, 80, 0.5); transform-origin: 50% 100%; animation: chess-flame 1.6s ease-in-out infinite;
+}
+.table-candle-glow {
+  position: absolute; left: 50%; bottom: 30px; width: 340px; height: 340px; margin: 0 0 -170px -170px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 175, 90, 0.22), rgba(255, 140, 60, 0.06) 40%, transparent 66%);
+  animation: chess-breathe 4.4s ease-in-out infinite;
+}
+@media (max-width: 700px) { .table-candle { display: none; } .board-wrap { --size: min(88vw, 60vh, 600px); } .chess-table { padding: calc(var(--size) * 0.025); } }
+
+.captured { min-height: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.1rem; }
+.piece.mini { font-size: 1.35rem; }
+.ledger-captures { display: grid; gap: 0.15rem; border-top: 1px solid rgba(176, 138, 74, 0.25); padding-top: 0.6rem; }
+.ledger-label { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
 
 .board-veil {
   position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: 0.75rem; text-align: center; padding: 1rem;
@@ -69,7 +147,11 @@
 .board-veil.draw h3 { color: var(--bone); }
 @keyframes veil { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(2px); } }
 
-.chess-side { position: sticky; top: 1rem; }
+.chess-side { position: sticky; top: 1rem;
+  background:
+    linear-gradient(180deg, rgba(40, 26, 18, 0.95), rgba(20, 12, 9, 0.95));
+  border-color: rgba(176, 138, 74, 0.3);
+}
 .chess-status { font-size: 1.1rem; margin: 0; min-height: 3rem; }
 .chess-status.pondering { color: var(--wisp); animation: ponder 1.6s ease-in-out infinite; }
 @keyframes ponder { 50% { opacity: 0.55; } }
@@ -81,4 +163,9 @@
 @media (prefers-reduced-motion: reduce) {
   .square.target::after, .chess-status.pondering { animation: none; }
   .board-veil { animation: none; }
+  .ghost-sway, .ghost-opponent .ghost-eyes ellipse, .table-candle-flame, .table-candle-glow { animation: none !important; }
+  .spirit-puff, .spirit-land { display: none; }
+  .ghost-opponent { transition: opacity 0.4s ease; }
 }
+@keyframes chess-flame { 0%, 100% { transform: scale(1, 1) rotate(-1deg); } 40% { transform: scale(0.92, 1.08) rotate(2deg); } 70% { transform: scale(1.05, 0.95) rotate(-2deg); } }
+@keyframes chess-breathe { 0%, 100% { opacity: 1; } 35% { opacity: 0.8; } 70% { opacity: 0.7; } }

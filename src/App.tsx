@@ -77,7 +77,7 @@ function Router() {
 
   return (
     <>
-      <HauntedRoom scene={scene} />
+      <HauntedRoom scene={scene} busy={screen.name === 'game'} />
       <div className="app">{content}</div>
     </>
   );
