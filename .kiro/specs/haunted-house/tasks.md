@@ -7,9 +7,13 @@
 - [x] 5. Possession in chess (R5)
 - [x] 6. Prologue (R6)
 - [x] 7. The house remembers (R7)
-- [ ] 8. Presentation: hero image, GIF, README, Kiro write-up, review, submission check
+- [x] 8. Presentation: hero image, GIF, README, Kiro write-up, review, submission check
 
 ## Later (only if time is left after the feature freeze checks)
 
 - [ ] L1. A better portrait face: less cartoonish, more like an old oil painting (user request).
 - [ ] L2. More of the "Victorian chess chamber" concept: peeling wallpaper, floorboards, dust in the moonlight.
+- [ ] L3. spook-reviewer: blood-red Creepster headings (level choices, game titles, end-of-game title) are ~2.5:1; use `--ember` where the player must read them.
+- [ ] L4. spook-reviewer: move the end-of-game veil and the phantom outside the board's `role="grid"`; use `aria-selected` instead of `aria-pressed` on grid cells.
+- [ ] L5. spook-reviewer: let the chess game tell the house when a possession can be shown, so a forced `omen` never looks like nothing happened.
+- [ ] L6. Bigger, flame-shaped legal-move wisps.
