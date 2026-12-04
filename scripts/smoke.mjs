@@ -123,8 +123,34 @@ try {
     await page.getByText(/notes\.txt/).waitFor();
     await shot('07-crypt');
   });
-  await step('settings screen', async () => {
+  await step('flashlight maze: walk, forced scare, same position after', async () => {
     await page.getByRole('button', { name: /Back/ }).click();
+    await page.getByRole('button', { name: /Flashlight Maze/ }).click();
+    await page.getByText('Into the dark').waitFor();
+    await shot('10-maze-setup');
+    await page.getByText('Enter the dark').click();
+    const canvas = page.locator('canvas.maze-canvas');
+    const start = await canvas.getAttribute('data-player');
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(900);
+    await page.keyboard.up('ArrowUp');
+    await page.keyboard.up('ArrowRight');
+    await page.waitForTimeout(300);
+    const moved = await canvas.getAttribute('data-player');
+    if (moved === start) throw new Error('player did not move');
+    await shot('11-maze');
+    await page.keyboard.type('boo');
+    await page.locator('.scare-overlay').waitFor({ timeout: 2000 });
+    await page.keyboard.down('ArrowDown'); // input during a scare must be ignored
+    await page.locator('.scare-overlay').waitFor({ state: 'detached', timeout: 35000 });
+    await page.keyboard.up('ArrowDown');
+    await page.waitForTimeout(300);
+    const after = await canvas.getAttribute('data-player');
+    if (after !== moved) throw new Error(`moved during the scare: ${moved} -> ${after}`);
+    await page.getByRole('button', { name: /Leave/ }).click();
+  });
+  await step('settings screen', async () => {
     await page.getByRole('button', { name: /Settings/ }).click();
     await shot('08-settings');
   });
@@ -134,6 +160,11 @@ try {
     await page.getByRole('button', { name: /Haunted Chess/ }).click();
     await page.getByText('Begin the séance').click();
     await shot('09-mobile-board');
+    await page.getByRole('button', { name: /Leave/ }).click();
+    await page.getByRole('button', { name: /Flashlight Maze/ }).click();
+    await page.getByText('Enter the dark').click();
+    await page.waitForTimeout(300);
+    await shot('12-mobile-maze');
   });
   const real = errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   if (real.length) {

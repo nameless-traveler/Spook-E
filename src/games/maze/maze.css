@@ -1,0 +1,54 @@
+/* Flashlight Maze. Self-contained: does not rely on another game's styles. */
+.maze-setup legend { font-weight: 600; margin-bottom: 0.5rem; }
+.maze-choices-group { border: 0; padding: 0; margin: 0; }
+.maze-choices { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.maze-choice {
+  position: relative; display: grid; gap: 0.2rem; padding: 0.9rem 1rem; cursor: pointer; border-radius: 12px;
+  background: rgba(7, 6, 10, 0.6); border: 1px solid rgba(232, 226, 208, 0.16);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.maze-choice:hover { border-color: rgba(143, 255, 208, 0.4); transform: translateY(-1px); }
+.maze-choice.chosen { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember), 0 0 22px rgba(255, 77, 61, 0.25); }
+.maze-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.maze-choice:has(input:focus-visible) { outline: 2px solid var(--wisp); outline-offset: 3px; }
+.maze-choice-title { font-size: 1.5rem; color: var(--blood); }
+.maze-choice-blurb { font-size: 0.88rem; color: var(--bone-dim); }
+
+.maze-layout { display: grid; gap: 0.9rem; justify-items: center; }
+.maze-hud { display: flex; gap: 0.6rem 1.4rem; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 1.05rem; }
+.maze-keys { display: inline-flex; gap: 0.25rem; font-size: 1.4rem; }
+.key-slot { opacity: 0.25; filter: grayscale(1); transition: opacity 0.3s, filter 0.3s; }
+.key-slot.found { opacity: 1; filter: drop-shadow(0 0 6px rgba(143, 255, 208, 0.9)); }
+.maze-time { font-variant-numeric: tabular-nums; color: var(--bone-dim); }
+.maze-status { color: var(--bone-dim); }
+.maze-status.open { color: var(--ember); text-shadow: 0 0 10px rgba(255, 77, 61, 0.5); }
+
+.maze-wrap { width: 100%; display: grid; justify-items: center; }
+.maze-frame { position: relative; display: inline-block; }
+.maze-canvas {
+  display: block; background: #000; border-radius: 10px; border: 10px solid #1a1219; touch-action: none;
+  box-shadow: 0 0 0 1px rgba(179, 0, 27, 0.4), 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 60px rgba(143, 255, 208, 0.06);
+}
+.maze-veil {
+  position: absolute; inset: 10px; z-index: 2; display: grid; place-content: center; gap: 0.75rem; text-align: center;
+  padding: 1rem; border-radius: 4px;
+  background: radial-gradient(circle, rgba(7, 6, 10, 0.72), rgba(7, 6, 10, 0.95)); animation: maze-veil 0.6s ease-out;
+}
+.maze-veil h3 { font-size: clamp(2rem, 7vw, 3.4rem); color: var(--blood); text-shadow: 0 0 20px rgba(179, 0, 27, 0.6); }
+.maze-veil.win h3 { color: var(--wisp); text-shadow: 0 0 22px rgba(143, 255, 208, 0.55); }
+@keyframes maze-veil { from { opacity: 0; } to { opacity: 1; } }
+
+.dpad {
+  display: grid; gap: 0.45rem; grid-template-columns: repeat(3, 3.4rem); grid-template-rows: repeat(2, 3.4rem);
+  grid-template-areas: '. up .' 'left down right'; user-select: none; -webkit-user-select: none;
+}
+.dpad .btn { padding: 0; font-size: 1.2rem; border-radius: 14px; touch-action: none; }
+.dpad-up { grid-area: up; }
+.dpad-left { grid-area: left; }
+.dpad-down { grid-area: down; }
+.dpad-right { grid-area: right; }
+@media (hover: hover) and (pointer: fine) { .dpad { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .maze-veil { animation: none; }
+}

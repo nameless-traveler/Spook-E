@@ -40,8 +40,8 @@ describe('game registry', () => {
     expect(validateGameModule(hostile, './x/index.ts').ok).toBe(false);
   });
 
-  it('discovers the real chess game from its folder', () => {
-    expect(games.some((g) => g.meta.id === 'chess')).toBe(true);
+  it('discovers the real games from their folders', () => {
+    expect(games.map((g) => g.meta.id)).toEqual(['chess', 'maze']);
   });
 
   it('shows a spooky error card when a game crashes, with a way back', () => {
