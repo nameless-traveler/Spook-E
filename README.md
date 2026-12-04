@@ -5,7 +5,8 @@
 <p align="center"><strong>Play a quiet little game. Something is watching.</strong></p>
 
 Spook-E is a small, haunted game room in your browser. You sit down for a calm game of chess
-against a ghostly opponent and, at a moment nobody can predict, a full-screen jump scare tears
+against a ghostly opponent, or feel your way through a pitch-dark maze with a failing flashlight,
+and at a moment nobody can predict a full-screen jump scare tears
 through the screen. When it's gone, your game is exactly where you left it, and the waiting
 starts again.
 
@@ -23,9 +24,14 @@ Built for **Kiroween 2026**, category **Costume Contest**, with [Kiro](https://k
 
 1. Open the live demo (desktop Chrome, Edge, Firefox or Safari; phones work too).
 2. Read the warning and click **I dare to enter**. That click also lets the browser play sound.
-3. Pick **Haunted Chess**, choose **Beginner**, **Intermediate** or **Hard** and your colour.
-4. Click a piece, then one of its glowing squares. Pawns that reach the far side become queens.
-5. Keep playing. You will be interrupted.
+3. Pick a game:
+   - **Haunted Chess:** choose **Beginner**, **Intermediate** or **Hard** and your colour. Click a
+     piece, then one of its glowing squares. Pawns that reach the far side become queens.
+   - **Flashlight Maze** (no chess needed): choose a maze size, then move with the arrow keys or
+     WASD (on-screen arrows on phones). Your flashlight only lights what's in front of you, and
+     walls block it. The faint green glints are keys. Collect them all, then reach the door.
+     Something may be watching you from the dark.
+4. Keep playing. You will be interrupted.
 
 **For judges and demos:** type `boo` during a game to summon a scare immediately. Settings lets
 you shorten the random gap (for example 5–20 seconds) so scares come quickly.
@@ -90,7 +96,7 @@ export const Component = MazeGame; // receives { paused, gameVolume, onPhaseChan
 The full write-up is in [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md). In short:
 
 - **Spec-driven development:** `.kiro/specs/` holds requirements, design and tasks for the scare
-  engine, the chess game and the clip library. Requirements are numbered and referenced by tests.
+  engine, the chess game, the Flashlight Maze and the clip library. Requirements are numbered and referenced by tests.
 - **Steering:** `.kiro/steering/` keeps Kiro consistent on the product rules, stack, structure, the
   game contract, the design language and the non-negotiable scare rules (0.75 volume, never empty).
 - **Agent hooks:** `.kiro/hooks/` runs tests on save, type-checks before Kiro finishes, rebuilds
@@ -98,7 +104,7 @@ The full write-up is in [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md). In short:
 - **MCP:** Playwright MCP lets Kiro open the app in Chromium and look at the screens it built.
 - **Custom agent:** `spook-reviewer` reviews changes against the steering rules.
 - **Property-based testing:** fast-check covers the scheduler, picker, settings, file import,
-  manifest parsing and chess-engine legality.
+  manifest parsing, chess-engine legality, maze solvability and "light never passes through walls".
 
 ## Built with
 
@@ -111,7 +117,7 @@ The full write-up is in [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md). In short:
 | Vite, TypeScript, Vitest, jsdom, Testing Library, fast-check, fake-indexeddb, ESLint, typescript-eslint, Playwright | Build, tests and tooling (dev only) | MIT / Apache-2.0 |
 
 No other pre-existing code is included. The chess opponent (alpha-beta search with
-piece-square tables) and all scares were written for this project during the hackathon.
+piece-square tables), the Flashlight Maze and all scares were written for this project during the hackathon.
 The search reads chess.js's internal move generator for speed; a property test checks it agrees
 with the public API, and chess.js is pinned to the tested version.
 
@@ -137,7 +143,7 @@ right base path and publishes to GitHub Pages (enable *Settings → Pages → So
 ```
 src/core/scare/      scheduler, picker, generated scares, overlay, director
 src/core/library/    bundled manifest, IndexedDB uploads, import planning, Crypt state
-src/games/           registry, contract, one folder per game (chess/)
+src/games/           registry, contract, one folder per game (chess/, maze/)
 src/screens/         warning gate, menu, game screen, crypt, settings
 public/scares/       bundled clips (+ generated manifest.json)
 scripts/             manifest, credits, scaffold, smoke and submission checks

@@ -20,7 +20,7 @@ scope that fits 8–12 hours, and how judges get access (GitHub Pages).
 
 ## 2. Spec-driven development (`.kiro/specs/`)
 
-Three specs, each with `requirements.md` (user stories + numbered acceptance criteria),
+Four specs, each with `requirements.md` (user stories + numbered acceptance criteria),
 `design.md` and `tasks.md`:
 
 | Spec | What it pins down |
@@ -28,6 +28,7 @@ Three specs, each with `requirements.md` (user stories + numbered acceptance cri
 | `scare-engine` | R1 unpredictable timing, R2 fixed loudness, R3 freeze/resume, R4 never empty / never crash, R5 warning gate + `boo` shortcut |
 | `chess` | setup (difficulty, colour), click-to-move rules, opponent strength per level, pause behaviour |
 | `clip-library` | sources, supported formats, upload / folder import / drag-and-drop, previews, count consistency |
+| `flashlight-maze` | maze sizes, generation guarantees (fully connected, valid keys and exit), movement, occluded flashlight, the eyes, pause freeze, independence from other games |
 
 The acceptance criteria were written so each one maps to a test. For example *R1.4 "a clock jump
 of more than 1 s counts as 1 s"* became `scheduler.test.ts › a clock jump (sleeping laptop) does
@@ -94,6 +95,9 @@ list wrapping "No moves yet." into three columns.
 | manifest parsing drops `..` paths and unsupported files | path traversal / bad manifests |
 | chess: from random reachable positions every level returns a legal move (or none when over) | engine legality |
 | chess: the fast internal move generator equals chess.js's public API on random positions | the speed hack being wrong |
+| maze: every generated maze is fully connected, walls are symmetric, keys are distinct and never on the start or exit | unwinnable mazes |
+| maze: following BFS paths through the real `update()` movement code always collects every key and escapes | movement/pickup bugs that make a maze unwinnable |
+| maze: every point of the flashlight's visibility polygon is reachable without crossing a wall | light leaking through walls |
 
 The last one mattered most. chess.js's public verbose move list computes SAN (and plays every
 move to test for check/mate), which made a 3-ply search take 8–22 s. The engine now reads

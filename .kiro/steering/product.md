@@ -1,13 +1,13 @@
 # Product: Spook-E
 
-Spook-E is a small collection of light browser games (chess first, more later) that is
+Spook-E is a small collection of light browser games (Haunted Chess and Flashlight Maze so far) that is
 haunted. While you play, full-screen jump scares strike at random, unpredictable moments.
 When a scare ends, the game resumes exactly where it was.
 
 - Hackathon: Kiroween 2026, category **Costume Contest** ("a haunting user interface that's
   polished and unforgettable"). Design quality is judged as heavily as function.
 - Audience: anyone who wants a quick game with a thrill: friends daring each other, streamers,
-  Halloween parties. A player does not need to know chess (a second, simpler game is planned).
+  Halloween parties. A player does not need to know chess (Flashlight Maze needs no chess at all).
 - Judges must be able to open a public URL and play with nothing to install.
 - Name "Spook-E" is a working title. Keep it in one place (`src/config/brand.ts`) so it can change.
 
