@@ -1,6 +1,8 @@
-# Spook-E
+<p align="center"><img src="public/logo.svg" width="160" alt="Spook-E ghost logo"></p>
 
-**Play a quiet little game. Something is watching.**
+<h1 align="center">Spook-E</h1>
+
+<p align="center"><strong>Play a quiet little game. Something is watching.</strong></p>
 
 Spook-E is a small, haunted game room in your browser. You sit down for a calm game of chess
 against a ghostly opponent and, at a moment nobody can predict, a full-screen jump scare tears

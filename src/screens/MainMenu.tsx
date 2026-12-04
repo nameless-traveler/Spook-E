@@ -13,6 +13,7 @@ export function MainMenu({ games, scareCount, onPlay, onCrypt, onSettings }: Pro
   return (
     <main className="screen menu">
       <header className="menu-hero center">
+        <img className="menu-logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={120} height={120} />
         <h1 className="title flicker">{BRAND.name}</h1>
         <p className="tagline">{BRAND.tagline}</p>
       </header>

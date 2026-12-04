@@ -159,7 +159,10 @@ hr.rule { border: 0; height: 1px; width: 100%; background: linear-gradient(90deg
 
 /* ---------- main menu ---------- */
 .menu { display: flex; flex-direction: column; gap: 2rem; align-items: center; }
-.menu-hero { padding-top: clamp(1rem, 6vh, 4rem); }
+.menu-hero { padding-top: clamp(1rem, 5vh, 3rem); }
+.menu-logo { width: clamp(84px, 14vw, 120px); height: auto; margin-bottom: -0.5rem; animation: hover-ghost 6s ease-in-out infinite; }
+@keyframes hover-ghost { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .menu-logo { animation: none; } }
 .game-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px)); justify-content: center; }
 .game-card {
   width: 100%; height: 100%; text-align: left; cursor: pointer; display: grid; gap: 0.35rem;

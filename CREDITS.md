@@ -15,6 +15,11 @@ The four built-in scares (The Lunge, Red Eyes, Static Ghoul, Behind You) are dra
 and their screams are synthesised with the Web Audio API at runtime, by code in
 `src/core/scare/generated/`. No image or audio files are involved. MIT (this repository).
 
+## Logo
+
+`public/logo.svg` and `public/favicon.svg` (the ghost) are original hand-written SVG made for this
+project. MIT (this repository).
+
 ## Fonts
 
 | Font | Use | Licence |
