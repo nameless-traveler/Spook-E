@@ -6,6 +6,8 @@ interface Props {
   settings: Settings;
   onChange: (next: Settings) => void;
   onBack: () => void;
+  /** Erase what the house remembers (visits, results, scares survived). */
+  onForget?: () => void;
 }
 
 function fmt(sec: number): string {
@@ -15,7 +17,9 @@ function fmt(sec: number): string {
   return s ? `${m}m ${s}s` : `${m}m`;
 }
 
-export function SettingsScreen({ settings, onChange, onBack }: Props) {
+export function SettingsScreen({ settings, onChange, onBack, onForget }: Props) {
+  const [confirmForget, setConfirmForget] = useState(false);
+  const [forgotten, setForgotten] = useState(false);
   const [draft, setDraft] = useState({
     min: String(settings.minGapSec),
     max: String(settings.maxGapSec),
@@ -110,6 +114,54 @@ export function SettingsScreen({ settings, onChange, onBack }: Props) {
             </button>
           </div>
         </section>
+
+        {onForget ? (
+          <section className="panel stack" style={{ marginTop: '1.25rem' }} aria-labelledby="memory-title">
+            <h3 id="memory-title" className="display" style={{ color: 'var(--bone)' }}>
+              What the house remembers
+            </h3>
+            <p className="muted small">
+              Your visits, how your last games ended and how many scares you survived. It stays in this browser only.
+            </p>
+            {forgotten ? (
+              <p className="small" role="status">
+                The house has forgotten you. For now.
+              </p>
+            ) : null}
+            {confirmForget ? (
+              <div className="row" role="group" aria-label="Confirm">
+                <span className="small">Forget everything?</span>
+                <button
+                  type="button"
+                  className="btn blood small"
+                  onClick={() => {
+                    onForget();
+                    setConfirmForget(false);
+                    setForgotten(true);
+                  }}
+                >
+                  Yes, forget me
+                </button>
+                <button type="button" className="btn ghost small" onClick={() => setConfirmForget(false)} autoFocus>
+                  Keep the memories
+                </button>
+              </div>
+            ) : (
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  onClick={() => {
+                    setForgotten(false);
+                    setConfirmForget(true);
+                  }}
+                >
+                  Make the house forget
+                </button>
+              </div>
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   );

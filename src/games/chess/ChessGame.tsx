@@ -89,7 +89,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
     if (r) {
       setResult(r);
       setStage('over');
-      onPhaseChange('over');
+      onPhaseChange('over', { outcome: r.outcome });
       playBoardSound('end', volumeRef.current);
     }
     return r;
@@ -189,7 +189,7 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
     setResult({ title: 'You fled the board', detail: 'You resigned. It will remember you.', outcome: 'loss' });
     setStage('over');
     setPendingReply(null);
-    onPhaseChange('over');
+    onPhaseChange('over', { outcome: 'loss' });
   }
 
   // ---------- derived board data ----------

@@ -9,7 +9,7 @@ import { ROOM_NAMES } from '../core/house/scene';
 import { useHouse, type WatcherSpot } from '../core/house/HouseContext';
 import { useOmenDirector } from '../core/omen/useOmenDirector';
 import type { OmenKind } from '../core/omen/omens';
-import type { GameModule, GameOmen, GamePhase } from '../games/types';
+import type { GameModule, GameOmen, GamePhase, GameResult } from '../games/types';
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -26,13 +26,16 @@ interface Props {
   pool: readonly ScareItem[];
   resolveMedia: MediaResolver;
   onExit: () => void;
+  /** The house remembers results and survived scares. */
+  onResult?: (game: string, outcome: GameResult['outcome']) => void;
+  onScareSurvived?: () => void;
 }
 
 /**
  * Hosts one game, owns the pause state and the scare director.
  * The game only sees `paused`; it never knows a scare is coming.
  */
-export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props) {
+export function GameScreen({ game, settings, pool, resolveMedia, onExit, onResult, onScareSurvived }: Props) {
   const hidden = useDocumentHidden();
   const [userPaused, setUserPaused] = useState(false);
   const [phase, setPhase] = useState<GamePhase>('playing');
@@ -81,7 +84,8 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
   );
 
   const onPhaseChange = useCallback(
-    (next: GamePhase) => {
+    (next: GamePhase, result?: GameResult) => {
+      if (next === 'over' && phaseRef.current !== 'over' && result) onResult?.(gameMeta.id, result.outcome);
       if (next === 'playing' && phaseRef.current !== 'playing') {
         newRound();
         omenNewRound();
@@ -89,8 +93,13 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
       phaseRef.current = next;
       setPhase(next);
     },
-    [newRound, omenNewRound],
+    [newRound, omenNewRound, onResult, gameMeta.id],
   );
+  const { end: endScare } = director;
+  const scareDone = useCallback(() => {
+    endScare();
+    onScareSurvived?.();
+  }, [endScare, onScareSurvived]);
 
   const paused = director.active !== null || userPaused || hidden;
   const { Component, meta } = game;
@@ -151,7 +160,7 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
       ) : null}
 
       {director.active ? (
-        <ScareOverlay key={director.activeKey} item={director.active} resolveMedia={resolveMedia} onDone={director.end} />
+        <ScareOverlay key={director.activeKey} item={director.active} resolveMedia={resolveMedia} onDone={scareDone} />
       ) : null}
     </main>
   );

@@ -150,8 +150,14 @@ try {
     if (!seen.has('watcher') || !seen.has('possession')) throw new Error(`saw only: ${[...seen].join(', ')}`);
     if ((await labels()) !== before) throw new Error('board changed during an omen');
   });
-  await step('crypt imports a clip and the count goes up', async () => {
+  await step('the house remembers: resign, and the menu mentions it', async () => {
+    await page.getByRole('button', { name: /Resign/ }).click();
     await page.getByRole('button', { name: /Leave/ }).click();
+    const text = await page.getByTestId('house-greeting').textContent();
+    if (!/took your soul/.test(text ?? '') || !/1 scare survived/.test(text ?? '')) throw new Error(`greeting: ${text}`);
+    await shot('02b-menu-remembers');
+  });
+  await step('crypt imports a clip and the count goes up', async () => {
     await page.getByRole('button', { name: /Crypt of Clips/ }).click();
     const countText = await page.getByTestId('scare-count').textContent();
     const before = parseInt(countText ?? '0', 10);

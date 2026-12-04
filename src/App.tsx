@@ -7,6 +7,17 @@ import { sceneFor } from './core/house/scene';
 import { hasSeenPrologue, markPrologueSeen } from './core/house/prologue';
 import { Prologue } from './screens/Prologue';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
+import {
+  forgetMemory,
+  greeting,
+  loadMemory,
+  recordResult,
+  recordScare,
+  recordVisit,
+  saveMemory,
+  type HouseMemory,
+  type Outcome,
+} from './core/houseMemory';
 import { findGame, games } from './games/registry';
 import { CryptScreen } from './screens/CryptScreen';
 import { GameScreen } from './screens/GameScreen';
@@ -38,15 +49,23 @@ function Router() {
   const [roomOmen, setRoomOmenState] = useState<{ omen: RoomOmen; onGone: () => void } | null>(null);
   const lib = useScareLibrary();
   const [prologue, setPrologue] = useState(false);
+  const [memory, setMemory] = useState<HouseMemory>(() => loadMemory());
+  const remember = useCallback((change: (m: HouseMemory) => HouseMemory) => {
+    setMemory((m) => saveMemory(change(m)));
+  }, []);
+  const onResult = useCallback((game: string, outcome: Outcome) => remember((m) => recordResult(m, game, outcome)), [remember]);
+  const onScareSurvived = useCallback(() => remember(recordScare), [remember]);
+  const onForget = useCallback(() => setMemory(forgetMemory()), []);
   const toMenu = useCallback(() => setScreen({ name: 'menu' }), []);
   // After the content warning (never before it), the house opens its doors once per session.
   const enterHouse = useCallback(() => {
     setScreen({ name: 'menu' });
+    remember(recordVisit);
     if (!hasSeenPrologue()) {
       markPrologueSeen();
       setPrologue(true);
     }
-  }, []);
+  }, [remember]);
   const endPrologue = useCallback(() => setPrologue(false), []);
 
   const house = useMemo<HouseApi>(
@@ -64,6 +83,7 @@ function Router() {
     <MainMenu
       games={games}
       scareCount={lib.ready ? lib.pool.length : null}
+      greeting={greeting(memory)}
       onPlay={(id) => setScreen({ name: 'game', id })}
       onCrypt={() => setScreen({ name: 'crypt' })}
       onSettings={() => setScreen({ name: 'settings' })}
@@ -76,7 +96,7 @@ function Router() {
       content = <WarningGate onAccept={enterHouse} />;
       break;
     case 'settings':
-      content = <SettingsScreen settings={settings} onChange={updateSettings} onBack={toMenu} />;
+      content = <SettingsScreen settings={settings} onChange={updateSettings} onBack={toMenu} onForget={onForget} />;
       break;
     case 'crypt':
       content = <CryptScreen onBack={toMenu} />;
@@ -90,6 +110,8 @@ function Router() {
           pool={lib.pool}
           resolveMedia={lib.resolveMedia}
           onExit={toMenu}
+          onResult={onResult}
+          onScareSurvived={onScareSurvived}
         />
       ) : (
         menu

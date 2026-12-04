@@ -208,7 +208,7 @@ export function MazeGame({ paused, gameVolume, onPhaseChange }: GameProps) {
         playMazeSound('win', v);
         setResult({ escaped: true, seconds: Math.floor(w.elapsedMs / 1000) });
         setStage('over');
-        phaseRef.current('over');
+        phaseRef.current('over', { outcome: 'win' });
         return;
       }
       raf = requestAnimationFrame(frame);
@@ -284,7 +284,7 @@ export function MazeGame({ paused, gameVolume, onPhaseChange }: GameProps) {
     const w = worldRef.current;
     setResult({ escaped: false, seconds: w ? Math.floor(w.elapsedMs / 1000) : 0 });
     setStage('over');
-    phaseRef.current('over');
+    phaseRef.current('over', { outcome: 'loss' });
   }
 
   function toSetup() {

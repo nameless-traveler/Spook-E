@@ -6,7 +6,7 @@
 - [x] 4. Omen scheduler + director + the Watcher (in the window or the doorway) + the Disturbance (lights gutter) + `omen` shortcut (R3, R4)
 - [x] 5. Possession in chess (R5)
 - [x] 6. Prologue (R6)
-- [ ] 7. The house remembers (R7)
+- [x] 7. The house remembers (R7)
 - [ ] 8. Presentation: hero image, GIF, README, Kiro write-up, review, submission check
 
 ## Later (only if time is left after the feature freeze checks)
