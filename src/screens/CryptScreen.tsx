@@ -70,7 +70,10 @@ export function CryptScreen({ onBack }: Props) {
     <main className="screen crypt">
       <div className="wide">
         <header className="topbar">
-          <h2>Crypt of Clips</h2>
+          <div className="topbar-title">
+            <span className="room-kicker">The house's memories</span>
+            <h2>Crypt of Clips</h2>
+          </div>
           <div className="row">
             <span className="badge blood count-badge" aria-live="polite" data-testid="scare-count">
               {count} {count === 1 ? 'scare' : 'scares'} lurking

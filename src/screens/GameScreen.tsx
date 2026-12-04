@@ -5,6 +5,7 @@ import { ScareOverlay } from '../core/scare/ScareOverlay';
 import { useScareDirector } from '../core/scare/useScareDirector';
 import type { MediaResolver, ScareItem } from '../core/scare/types';
 import { GameErrorBoundary } from '../games/GameErrorBoundary';
+import { ROOM_NAMES } from '../core/house/scene';
 import type { GameModule, GamePhase } from '../games/types';
 
 interface Props {
@@ -51,9 +52,12 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
   return (
     <main className={`screen game-screen${director.active ? ' is-scaring' : ''}`}>
       <header className="topbar wide">
-        <h2>
-          <span aria-hidden="true">{meta.icon}</span> {meta.title}
-        </h2>
+        <div className="topbar-title">
+          <span className="room-kicker">{ROOM_NAMES[meta.scene ?? 'parlour']}</span>
+          <h2>
+            <span aria-hidden="true">{meta.icon}</span> {meta.title}
+          </h2>
+        </div>
         <div className="row">
           <button
             type="button"

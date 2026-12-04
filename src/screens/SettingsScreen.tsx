@@ -31,7 +31,10 @@ export function SettingsScreen({ settings, onChange, onBack }: Props) {
     <main className="screen">
       <div className="narrow">
         <header className="topbar">
-          <h2>Settings</h2>
+          <div className="topbar-title">
+            <span className="room-kicker">How the house behaves</span>
+            <h2>House Rules</h2>
+          </div>
           <button type="button" className="btn ghost" onClick={onBack}>
             ← Back
           </button>

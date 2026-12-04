@@ -1,8 +1,8 @@
 /* Spook-E theme. Palette and rules: .kiro/steering/spooky-design.md */
 :root {
   --void: #07060a;
-  --crypt: #14111a;
-  --crypt-2: #1d1824;
+  --crypt: #161013;
+  --crypt-2: #21161a;
   --stone: #2a2430;
   --bone: #e8e2d0;
   --bone-dim: #b9b2a1;
@@ -11,6 +11,10 @@
   --ember: #ff4d3d;
   --wisp: #8fffd0;
   --fog: rgba(200, 200, 220, 0.06);
+  --candle: #ffb45a;
+  --candle-soft: rgba(255, 170, 80, 0.14);
+  --wood: #2a1810;
+  --brass: #b08a4a;
   --radius: 14px;
   --font-display: 'Creepster', 'Chiller', fantasy;
   --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
@@ -27,32 +31,31 @@
 html, body, #root { min-height: 100%; }
 body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--void); }
 
-/* ---------- atmosphere ---------- */
-.atmosphere { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+/* ---------- atmosphere (inside the room layer, see room.css) ---------- */
 .vignette {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(94, 0, 14, 0.18), transparent 60%),
-    radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+    radial-gradient(ellipse at 50% 42%, rgba(70, 24, 10, 0.12), transparent 60%),
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.82) 100%);
 }
 .grain {
-  position: absolute; inset: -50%; opacity: 0.07; mix-blend-mode: overlay;
+  position: absolute; inset: -50%; opacity: 0.06; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   animation: grain 1.2s steps(6) infinite;
 }
+/* Soft by construction (radial gradients), so no costly blur filter. */
 .fog-layer {
-  position: absolute; left: -50%; width: 200%; height: 60%;
+  position: absolute; left: -25%; width: 150%; height: 50%;
   background:
-    radial-gradient(ellipse 30% 40% at 20% 50%, rgba(190, 190, 215, 0.10), transparent 70%),
-    radial-gradient(ellipse 25% 35% at 55% 60%, rgba(190, 190, 215, 0.08), transparent 70%),
-    radial-gradient(ellipse 35% 45% at 85% 45%, rgba(190, 190, 215, 0.09), transparent 70%);
-  filter: blur(18px);
+    radial-gradient(ellipse 30% 40% at 20% 50%, rgba(190, 190, 215, 0.07), transparent 70%),
+    radial-gradient(ellipse 25% 35% at 55% 60%, rgba(190, 190, 215, 0.06), transparent 70%),
+    radial-gradient(ellipse 35% 45% at 85% 45%, rgba(190, 190, 215, 0.065), transparent 70%);
 }
-.fog-layer.one { bottom: -10%; animation: drift 46s linear infinite; }
-.fog-layer.two { bottom: 10%; opacity: 0.6; animation: drift 70s linear infinite reverse; }
-.fog-layer.three { top: -15%; opacity: 0.35; animation: drift 90s linear infinite; }
+.fog-layer.one { bottom: -12%; animation: drift 46s linear infinite alternate; }
+.fog-layer.two { bottom: 6%; opacity: 0.6; animation: drift 70s linear infinite alternate-reverse; }
+.room.cellar .fog-layer.one { opacity: 1.6; }
 
-@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+@keyframes drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
 @keyframes grain {
   0% { transform: translate(0, 0); } 20% { transform: translate(-5%, 3%); }
   40% { transform: translate(3%, -6%); } 60% { transform: translate(-7%, 2%); }
@@ -61,7 +64,8 @@ body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--void)
 
 /* ---------- layout ---------- */
 .app { position: relative; z-index: 1; min-height: 100vh; }
-.screen { min-height: 100vh; padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem); }
+.screen { min-height: 100vh; padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem); animation: screen-in 0.35s ease-out; }
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .stack { display: flex; flex-direction: column; gap: 1rem; }
 .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
@@ -106,9 +110,9 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--wisp); outline-offset: 3px; box-shadow: 0 0 14px rgba(143, 255, 208, 0.45); }
 
 .panel {
-  background: linear-gradient(180deg, rgba(29, 24, 36, 0.92), rgba(15, 12, 19, 0.92));
-  border: 1px solid rgba(232, 226, 208, 0.12); border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: linear-gradient(180deg, rgba(33, 22, 25, 0.94), rgba(16, 10, 12, 0.94));
+  border: 1px solid rgba(176, 138, 74, 0.2); border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 220, 170, 0.05);
   padding: clamp(1rem, 3vw, 1.75rem);
 }
 .badge {
@@ -135,10 +139,14 @@ input[type='number'] {
 /* ---------- top bar ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .topbar h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); color: var(--blood); }
+.topbar-title { display: grid; gap: 0.1rem; }
+.room-kicker, .house-sub {
+  font-family: var(--font-body); text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.78rem; color: var(--brass);
+}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .grain, .fog-layer, .flicker { animation: none !important; }
+  .grain, .fog-layer, .flicker, .screen { animation: none !important; }
   .btn { transition: none; }
 }
 
@@ -160,33 +168,40 @@ hr.rule { border: 0; height: 1px; width: 100%; background: linear-gradient(90deg
 /* ---------- main menu ---------- */
 .menu { display: flex; flex-direction: column; gap: 2rem; align-items: center; }
 .menu-hero { padding-top: clamp(1rem, 5vh, 3rem); }
-.menu-logo { width: clamp(84px, 14vw, 120px); height: auto; margin-bottom: -0.5rem; animation: hover-ghost 6s ease-in-out infinite; }
+.menu-logo { width: clamp(72px, 11vw, 100px); height: auto; margin-bottom: -0.5rem; animation: hover-ghost 6s ease-in-out infinite; }
 @keyframes hover-ghost { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .menu-logo { animation: none; } }
+.house-sub { margin: 0.6rem 0 0; font-size: clamp(0.72rem, 1.6vw, 0.9rem); letter-spacing: 0.4em; text-shadow: 0 0 12px rgba(255, 170, 80, 0.25); }
+.house-greeting { margin: 0.35rem 0 0; color: var(--bone); font-style: italic; min-height: 1.5em; }
 .game-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px)); justify-content: center; }
+/* Each game is a door into a room of the house. */
 .game-card {
-  width: 100%; height: 100%; text-align: left; cursor: pointer; display: grid; gap: 0.35rem;
-  padding: 1.4rem 1.4rem 1.2rem; border-radius: var(--radius); color: var(--bone);
+  width: 100%; height: 100%; text-align: left; cursor: pointer; display: grid; gap: 0.35rem; align-content: start;
+  padding: 1.3rem 1.4rem 1.2rem; border-radius: 10px; color: var(--bone);
   background:
-    radial-gradient(circle at 85% 15%, rgba(179, 0, 27, 0.22), transparent 55%),
-    linear-gradient(180deg, var(--crypt-2), var(--crypt));
-  border: 1px solid rgba(232, 226, 208, 0.14);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 170, 80, 0.08), transparent 70%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0) 0 7px, rgba(0, 0, 0, 0.12) 7px 9px, rgba(0, 0, 0, 0) 9px 19px),
+    linear-gradient(180deg, #2a1810, #170c08);
+  border: 1px solid rgba(176, 138, 74, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 0 0 5px rgba(0, 0, 0, 0.25), inset 0 0 0 6px rgba(176, 138, 74, 0.14);
   transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   position: relative; overflow: hidden;
 }
 .game-card::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(120deg, transparent 30%, rgba(143, 255, 208, 0.08) 50%, transparent 70%);
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 190, 110, 0.07) 50%, transparent 70%);
   transform: translateX(-100%); transition: transform 0.8s ease;
 }
-.game-card:hover { transform: translateY(-4px) rotate(-0.4deg); border-color: rgba(143, 255, 208, 0.45); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(143, 255, 208, 0.12); }
+.game-card:hover { transform: translateY(-4px); border-color: rgba(255, 180, 90, 0.7); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75), 0 0 34px rgba(255, 160, 70, 0.16), inset 0 0 0 5px rgba(0, 0, 0, 0.25), inset 0 0 0 6px rgba(176, 138, 74, 0.25); }
 .game-card:hover::after { transform: translateX(100%); }
-.game-icon { font-size: 3rem; line-height: 1; color: var(--bone); text-shadow: 0 0 18px rgba(143, 255, 208, 0.45); }
+.game-card .room-kicker { font-size: 0.72rem; }
+.game-head { display: flex; align-items: center; gap: 0.8rem; }
+.game-icon { font-size: 2.4rem; line-height: 1; color: var(--bone); text-shadow: 0 0 18px rgba(255, 170, 80, 0.4); }
 .game-title { font-size: 1.9rem; color: var(--blood); text-shadow: 0 0 12px rgba(179, 0, 27, 0.45); }
 .game-desc { color: var(--bone-dim); }
-.game-cta { color: var(--wisp); font-size: 0.9rem; margin-top: 0.4rem; }
+.game-cta { color: var(--candle); font-size: 0.9rem; margin-top: 0.4rem; }
 .menu-actions { justify-content: center; }
+.btn-sub { font-size: 0.78rem; color: var(--bone-dim); margin-left: 0.35rem; }
 
 /* ---------- game screen ---------- */
 .game-screen { display: flex; flex-direction: column; }

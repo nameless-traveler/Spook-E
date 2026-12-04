@@ -66,7 +66,11 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  const shot = (n) => page.screenshot({ path: join(outDir, `${n}.png`) });
+  // Screens fade in over 350 ms: let the fade finish before each screenshot.
+  const shot = async (n) => {
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(outDir, `${n}.png`) });
+  };
 
   await step('warning gate appears first', async () => {
     await page.goto(url);
@@ -151,7 +155,7 @@ try {
     await page.getByRole('button', { name: /Leave/ }).click();
   });
   await step('settings screen', async () => {
-    await page.getByRole('button', { name: /Settings/ }).click();
+    await page.getByRole('button', { name: /House Rules/ }).click();
     await shot('08-settings');
   });
   await step('small screen layout', async () => {

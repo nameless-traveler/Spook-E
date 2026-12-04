@@ -165,7 +165,7 @@ export function MazeGame({ paused, gameVolume, onPhaseChange }: GameProps) {
       const wrap = wrapRef.current;
       const canvas = canvasRef.current;
       if (!wrap || !canvas) return;
-      const css = Math.max(200, Math.floor(Math.min(wrap.clientWidth - 20, window.innerHeight * 0.66, 680)));
+      const css = Math.max(200, Math.floor(Math.min(wrap.clientWidth - 20, window.innerHeight * 0.62, 680)));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.style.width = `${css}px`;
       canvas.style.height = `${css}px`;

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Atmosphere } from './components/Atmosphere';
+import { HauntedRoom } from './components/HauntedRoom';
 import { ScareLibraryProvider, useScareLibrary } from './core/library/ScareLibrary';
+import { sceneFor } from './core/house/scene';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { findGame, games } from './games/registry';
 import { CryptScreen } from './screens/CryptScreen';
@@ -20,10 +21,7 @@ type Screen =
 export function App({ probe }: { probe?: Probe } = {}) {
   return (
     <ScareLibraryProvider probe={probe}>
-      <Atmosphere />
-      <div className="app">
-        <Router />
-      </div>
+      <Router />
     </ScareLibraryProvider>
   );
 }
@@ -35,6 +33,9 @@ function Router() {
   const toMenu = useCallback(() => setScreen({ name: 'menu' }), []);
 
   const updateSettings = useCallback((next: Settings) => setSettings(saveSettings(next)), []);
+  const game = screen.name === 'game' ? findGame(screen.id) : undefined;
+  const scene = sceneFor(game ? 'game' : screen.name === 'game' ? 'menu' : screen.name, game?.meta.scene);
+
   const menu = (
     <MainMenu
       games={games}
@@ -45,17 +46,19 @@ function Router() {
     />
   );
 
+  let content;
   switch (screen.name) {
     case 'warning':
-      return <WarningGate onAccept={toMenu} />;
+      content = <WarningGate onAccept={toMenu} />;
+      break;
     case 'settings':
-      return <SettingsScreen settings={settings} onChange={updateSettings} onBack={toMenu} />;
+      content = <SettingsScreen settings={settings} onChange={updateSettings} onBack={toMenu} />;
+      break;
     case 'crypt':
-      return <CryptScreen onBack={toMenu} />;
-    case 'game': {
-      const game = findGame(screen.id);
-      if (!game) return menu;
-      return (
+      content = <CryptScreen onBack={toMenu} />;
+      break;
+    case 'game':
+      content = game ? (
         <GameScreen
           key={game.meta.id}
           game={game}
@@ -64,9 +67,18 @@ function Router() {
           resolveMedia={lib.resolveMedia}
           onExit={toMenu}
         />
+      ) : (
+        menu
       );
-    }
+      break;
     default:
-      return menu;
+      content = menu;
   }
+
+  return (
+    <>
+      <HauntedRoom scene={scene} />
+      <div className="app">{content}</div>
+    </>
+  );
 }

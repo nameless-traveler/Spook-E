@@ -1,0 +1,141 @@
+/* The house: rooms drawn behind every screen. Art is original CSS + inline SVG.
+   Only transform and opacity animate. Rules: .kiro/steering/spooky-design.md */
+.room { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: var(--void); }
+.room-wall { position: absolute; inset: 0; }
+
+/* ---------- threshold (outside the front door: the warning gate) ---------- */
+.room.threshold .room-wall {
+  background:
+    radial-gradient(ellipse 38% 7% at 50% 100%, rgba(255, 170, 80, 0.13), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 45%, rgba(40, 20, 24, 0.5), transparent 70%),
+    #050407;
+}
+
+/* ---------- parlour ---------- */
+.room.parlour .room-wall {
+  background-color: #150b0e;
+  background-image:
+    linear-gradient(180deg, rgba(4, 2, 3, 0.85) 0%, rgba(4, 2, 3, 0.25) 28%, rgba(4, 2, 3, 0) 50%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='168' viewBox='0 0 120 168'><g fill='%23e0b98a' fill-opacity='0.04'><path d='M60 10c9 13 24 19 24 38s-14 28-24 44c-10-16-24-25-24-44s15-25 24-38z'/><path d='M60 92c4 6 10 8 10 15s-6 10-10 16c-4-6-10-9-10-16s6-9 10-15z'/><path d='M0 94c9 13 24 19 24 38s-14 28-24 44c-10-16-24-25-24-44s15-25 24-38z'/><path d='M120 94c9 13 24 19 24 38s-14 28-24 44c-10-16-24-25-24-44s15-25 24-38z'/><path d='M0 8c4 6 10 8 10 15s-6 10-10 16c-4-6-10-9-10-16s6-9 10-15z'/><path d='M120 8c4 6 10 8 10 15s-6 10-10 16c-4-6-10-9-10-16s6-9 10-15z'/></g><g fill='none' stroke='%23e0b98a' stroke-opacity='0.035' stroke-width='1.4'><path d='M36 48c-12 2-18-8-12-14'/><path d='M84 48c12 2 18-8 12-14'/><path d='M44 70c-10 8-22 4-22-6'/><path d='M76 70c10 8 22 4 22-6'/></g></svg>");
+}
+.wainscot {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 27vh;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 26px, rgba(0, 0, 0, 0.5) 26px 28px, rgba(255, 200, 150, 0.04) 28px 30px, transparent 30px 220px),
+    linear-gradient(180deg, #23130c, #120905 65%, #070302);
+  box-shadow: 0 -22px 50px rgba(0, 0, 0, 0.65);
+}
+.wainscot::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px;
+  background: linear-gradient(180deg, #4a2c1a, #2a170d 55%, #130905);
+  box-shadow: 0 1px 0 rgba(255, 200, 140, 0.08), inset 0 1px 0 rgba(255, 210, 160, 0.12);
+}
+
+.portrait {
+  position: absolute; left: 3.5vw; top: 15vh; width: clamp(104px, 10vw, 160px); aspect-ratio: 140 / 180;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.8));
+  --ex: 0px; --ey: 0px;
+}
+.portrait svg { display: block; }
+.portrait .pupils { transform: translate(var(--ex), var(--ey)); }
+.portrait-plate {
+  margin: 6px auto 0; width: max-content; padding: 1px 8px; font-size: 0.62rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #2a1d0c; background: linear-gradient(180deg, #c19a55, #7a5c2a); border-radius: 2px;
+}
+
+.doorway {
+  position: absolute; right: 3vw; bottom: 0; width: clamp(92px, 9vw, 150px); height: 53vh;
+  border: 7px solid #2c180e; border-bottom: 0; border-radius: 48% 48% 0 0 / 20% 20% 0 0;
+  background: linear-gradient(180deg, #030407, #080b11 55%, #0d121a);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95), 0 0 0 2px rgba(0, 0, 0, 0.7), -10px 0 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.doorway-depth {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 30% at 50% 100%, rgba(120, 140, 175, 0.12), transparent 70%);
+}
+
+/* ---------- candles ---------- */
+.candle { position: absolute; width: 18px; height: 72px; --d: 4.5s; }
+.candle-glow {
+  position: absolute; left: 50%; top: 0; width: 72vmin; height: 72vmin; margin: -36vmin 0 0 -36vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 175, 90, 0.3) 0%, rgba(255, 140, 60, 0.12) 25%, rgba(255, 120, 50, 0.035) 48%, transparent 66%);
+  animation: candle-breathe var(--d) ease-in-out infinite; will-change: opacity, transform;
+}
+.flame {
+  position: absolute; left: 3px; top: -8px; width: 12px; height: 22px; z-index: 1;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fff7dc 0%, #ffd47e 34%, #ff8a2a 70%, rgba(255, 90, 20, 0) 100%);
+  box-shadow: 0 0 12px 4px rgba(255, 170, 80, 0.5), 0 0 34px 12px rgba(255, 140, 60, 0.22);
+  transform-origin: 50% 100%; animation: flame calc(var(--d) * 0.37) ease-in-out infinite;
+}
+.candle-stick {
+  position: absolute; left: 4px; top: 13px; width: 10px; height: 44px; border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #8f8570, #e8e2d0 45%, #7c735f);
+  box-shadow: inset 0 3px 0 rgba(255, 240, 210, 0.5);
+}
+.sconce {
+  position: absolute; left: -9px; top: 55px; width: 36px; height: 8px; border-radius: 0 0 50% 50%;
+  background: linear-gradient(180deg, #d0aa62, #6b5228);
+}
+.sconce::after { content: ''; position: absolute; left: 15px; top: 8px; width: 6px; height: 16px; background: linear-gradient(90deg, #6b5228, #b08a4a, #6b5228); }
+.parlour .candle.c1 { left: 7vw; top: 58vh; }
+.parlour .candle.c2 { right: 15vw; top: 24vh; }
+.crypt .candle.low { transform: scale(0.8); }
+.crypt .candle.low .sconce { display: none; }
+.crypt .candle.low .candle-glow { width: 50vmin; height: 50vmin; margin: -25vmin 0 0 -25vmin; opacity: 0.8; }
+.crypt .candle.c1 { left: 5vw; bottom: 7vh; }
+.crypt .candle.c2 { right: 6vw; bottom: 10vh; }
+.crypt .candle.c3 { left: 10vw; bottom: 4vh; }
+
+@keyframes flame {
+  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+  25% { transform: scale(0.93, 1.07) rotate(2deg); }
+  50% { transform: scale(1.05, 0.94) rotate(-2deg); }
+  75% { transform: scale(0.97, 1.05) rotate(1deg); }
+}
+@keyframes candle-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  30% { opacity: 0.82; transform: scale(0.97); }
+  55% { opacity: 0.96; transform: scale(1); }
+  70% { opacity: 0.72; transform: scale(0.95); }
+  85% { opacity: 0.92; transform: scale(0.99); }
+}
+
+/* ---------- cellar ---------- */
+.room.cellar .room-wall {
+  background-color: #0a090c;
+  background-image:
+    radial-gradient(ellipse 55% 45% at 50% -8%, rgba(140, 160, 195, 0.11), transparent 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='80' viewBox='0 0 160 80'><g fill='%23b8b4c8' fill-opacity='0.035'><rect x='2' y='2' width='76' height='36' rx='3'/><rect x='82' y='2' width='76' height='36' rx='3' fill-opacity='0.05'/><rect x='-38' y='42' width='76' height='36' rx='3' fill-opacity='0.045'/><rect x='42' y='42' width='76' height='36' rx='3'/><rect x='122' y='42' width='76' height='36' rx='3' fill-opacity='0.045'/></g></svg>");
+}
+.grate-light {
+  position: absolute; left: 50%; top: -6vh; width: 46vmin; height: 70vh; margin-left: -23vmin;
+  background: linear-gradient(180deg, rgba(150, 170, 205, 0.09), transparent 80%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- crypt ---------- */
+.room.crypt .room-wall {
+  background-color: #0c0910;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% 110%, rgba(120, 80, 150, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.2) 40%, rgba(0, 0, 0, 0.5)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='80' viewBox='0 0 160 80'><g fill='%23c8b8e0' fill-opacity='0.03'><rect x='2' y='2' width='76' height='36' rx='2'/><rect x='82' y='2' width='76' height='36' rx='2' fill-opacity='0.045'/><rect x='-38' y='42' width='76' height='36' rx='2' fill-opacity='0.04'/><rect x='42' y='42' width='76' height='36' rx='2'/><rect x='122' y='42' width='76' height='36' rx='2' fill-opacity='0.04'/></g></svg>");
+}
+
+/* ---------- small screens and touch ---------- */
+@media (max-width: 700px), (pointer: coarse) {
+  .portrait { display: none; }
+}
+@media (max-width: 700px) {
+  .doorway { display: none; }
+  .parlour .candle.c1 { left: 3vw; top: 72vh; }
+  .parlour .candle.c2 { right: 4vw; top: 10vh; }
+  .wainscot { height: 18vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-glow, .flame { animation: none !important; }
+}
