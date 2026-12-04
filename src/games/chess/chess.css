@@ -18,58 +18,115 @@
 .chess-layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; }
 @media (max-width: 860px) { .chess-layout { grid-template-columns: 1fr; } }
 
-/* ---------- the table, the spirit and the board ---------- */
+/* ---------- the table and the board (the opponent is never seen) ---------- */
 .board-wrap {
   --size: min(88vw, 60vh, 600px);
   --frame: calc(var(--size) * 0.035);
   position: relative; display: grid; justify-items: center;
-  padding-top: calc(var(--size) * 0.25);
+  padding-top: calc(var(--size) * 0.03);
+  /* room for the front of the table and its floor shadow */
+  padding-bottom: calc(var(--size) * 0.085);
+  --fascia: calc(var(--size) * 0.06);
+  --cap: 7px;
 }
-.ghost-opponent {
-  position: absolute; top: 0; left: 50%; width: calc(var(--size) * 0.62); height: calc(var(--size) * 0.42);
-  transform: translateX(-50%); z-index: 0; pointer-events: none;
-  transition: opacity 1.2s ease, transform 0.9s ease, filter 0.9s ease;
-  filter: drop-shadow(0 0 18px rgba(143, 255, 208, 0.16));
-}
-.ghost-opponent svg { overflow: visible; display: block; }
-.ghost-sway { transform-origin: 50% 100%; animation: ghost-sway 7s ease-in-out infinite; }
-.ghost-eyes ellipse { fill: #8fffd0; filter: drop-shadow(0 0 4px #8fffd0); transition: fill 0.6s; }
-.ghost-eyes path { fill: none; stroke: #ff4d3d; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 4px #ff4d3d); }
-.ghost-grin { fill: #ff4d3d; opacity: 0; transition: opacity 0.5s; filter: drop-shadow(0 0 4px #b3001b); }
-.ghost-hands path { fill: rgba(232, 226, 208, 0.42); }
-.eyes-pleased { opacity: 0; }
-.ghost-opponent.mood-idle { opacity: 0.78; }
-.ghost-opponent.mood-pondering { opacity: 0.95; transform: translateX(-50%) translateY(calc(var(--size) * 0.025)) scale(1.04); }
-.ghost-opponent.mood-pondering .ghost-eyes ellipse { animation: ghost-think 1.6s ease-in-out infinite; }
-.ghost-opponent.mood-pleased { opacity: 1; filter: drop-shadow(0 0 22px rgba(255, 77, 61, 0.35)); }
-.ghost-opponent.mood-pleased .eyes-open { opacity: 0; }
-.ghost-opponent.mood-pleased .eyes-pleased, .ghost-opponent.mood-pleased .ghost-grin { opacity: 1; }
-.ghost-opponent.mood-wary { opacity: 0.6; transform: translateX(-50%) translateY(calc(var(--size) * -0.02)) scale(0.94); }
-.ghost-opponent.mood-wary .ghost-eyes ellipse { fill: #ffd7cf; ry: 2.4; }
-.ghost-opponent.mood-banished { opacity: 0; transform: translateX(-50%) translateY(calc(var(--size) * -0.12)) scale(1.15); filter: blur(6px); transition-duration: 2.4s; }
-.ghost-opponent.mood-draw { opacity: 0.4; }
-@keyframes ghost-sway { 0%, 100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
-@keyframes ghost-think { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-.chess-table { position: relative; z-index: 1; padding: calc(var(--size) * 0.03) calc(var(--size) * 0.1); border-radius: 14px;
+.chess-table {
+  /* A heavy table seen from slightly above: the top surface, then its front edge (::after) below.
+     Lighting convention: the candle stands at the near-left, so faces toward it are warm, the rest dark. */
+  position: relative; z-index: 1; padding: calc(var(--size) * 0.06) calc(var(--size) * 0.1); border-radius: 4px;
   background:
-    radial-gradient(ellipse 70% 50% at 18% 100%, rgba(255, 170, 80, 0.16), transparent 70%),
-    repeating-linear-gradient(178deg, rgba(0, 0, 0, 0) 0 6px, rgba(0, 0, 0, 0.14) 6px 7px, rgba(0, 0, 0, 0) 7px 15px),
-    linear-gradient(180deg, #3a1d12, #1e0e08);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 200, 150, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+    radial-gradient(ellipse 42% 80% at 4% 98%, rgba(255, 160, 70, 0.2), rgba(255, 140, 60, 0.06) 45%, transparent 72%),
+    linear-gradient(32deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.38) 100%),
+    repeating-linear-gradient(179deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.16) 5px 6px, rgba(0, 0, 0, 0) 6px 11px, rgba(255, 200, 150, 0.025) 11px 12px, rgba(0, 0, 0, 0) 12px 19px),
+    linear-gradient(0deg, #3b1e10, #24110a 55%, #180a05);
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 200, 140, 0.26),   /* rounded near edge catching the candle */
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+    inset 2px 0 0 rgba(255, 190, 120, 0.14),    /* left edge, toward the candle */
+    inset -2px 0 0 rgba(0, 0, 0, 0.55),         /* right edge, away from it */
+    inset 0 1px 0 rgba(143, 255, 208, 0.07),    /* far edge: the faintest green from the unseen opponent */
+    inset 0 3px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 1px #070302;
 }
+/* the front of the tabletop: a rounded lit nose, a carved groove, a dark apron and brass corner caps */
+.chess-table::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--fascia); pointer-events: none;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(90deg, #6b5228 0, #d0aa62 calc(var(--cap) * 0.45), #7a5c2a var(--cap), transparent var(--cap), transparent calc(100% - var(--cap)), #4a3818 calc(100% - var(--cap)), #8a6a32 calc(100% - var(--cap) * 0.55), #3a2a12 100%),
+    linear-gradient(180deg, transparent 44%, rgba(0, 0, 0, 0.7) 44%, rgba(0, 0, 0, 0.7) calc(44% + 1px), rgba(255, 200, 150, 0.1) calc(44% + 1px), rgba(255, 200, 150, 0.1) calc(44% + 2px), transparent calc(44% + 2px)),
+    linear-gradient(90deg, rgba(255, 150, 60, 0.18), rgba(255, 150, 60, 0.04) 40%, transparent 70%),
+    linear-gradient(180deg, #4a2614 0, #331a0d 12%, #1e0d06 30%, #140804 60%, #0a0402 100%);
+  box-shadow: 0 1px 0 #040201, inset 0 1px 0 rgba(255, 210, 160, 0.22);
+}
+/* its shadow on the floor: tight under the front edge, stretched away from the candle (no blur filter) */
+.chess-table::before {
+  content: ''; position: absolute; left: 2%; right: -9%; top: calc(100% + var(--fascia) - 4px); height: calc(var(--size) * 0.1);
+  z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 54% 70% at 56% 0%, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.45) 45%, transparent 80%);
+}
+
+/* The board is set INTO the tabletop: a raised outer lip (this element), then a bevel sloping down
+   (::before), then a dark groove and the sunken playing surface. */
 .board {
   position: relative; width: var(--size); height: var(--size); display: grid; grid-template-rows: repeat(8, 1fr);
-  padding: var(--frame); border-radius: 6px;
+  padding: var(--frame); border-radius: 3px;
   background:
-    linear-gradient(135deg, rgba(255, 210, 160, 0.1), transparent 40%),
+    linear-gradient(45deg, rgba(255, 175, 95, 0.12), transparent 40%),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.18) 5px 6px, rgba(0, 0, 0, 0) 6px 13px),
-    linear-gradient(180deg, #5a2a16, #2e140a);
-  box-shadow: inset 0 0 0 1px rgba(176, 138, 74, 0.55), inset 0 0 0 calc(var(--frame) - 2px) rgba(0, 0, 0, 0.12),
-    0 0 0 1px #0d0604, 0 12px 30px rgba(0, 0, 0, 0.7);
-  transition: box-shadow 0.6s ease;
+    linear-gradient(180deg, #5a2b12, #331709);
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 205, 145, 0.32),   /* the lip's near face, lit */
+    inset 2px 0 0 rgba(255, 200, 140, 0.22),    /* its left face, lit */
+    inset 0 2px 0 rgba(0, 0, 0, 0.6),           /* far face, dark */
+    inset -2px 0 0 rgba(0, 0, 0, 0.6),          /* right face, dark */
+    0 0 0 1px #0a0402,                          /* the joint between lip and tabletop */
+    5px -4px 7px rgba(0, 0, 0, 0.6);            /* the lip's shadow on the tabletop, away from the candle */
 }
-.board.thinking { box-shadow: inset 0 0 0 1px rgba(143, 255, 208, 0.5), 0 0 0 1px #0d0604, 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 50px rgba(143, 255, 208, 0.12); }
+/* the inner bevel, lit the opposite way to the lip, so it reads as sloping DOWN into the recess;
+   then a dark groove and the contact shadow the walls cast onto the near squares */
+.board::before {
+  content: ''; position: absolute; inset: calc(var(--frame) * 0.55); z-index: 2; pointer-events: none;
+  border: calc(var(--frame) * 0.45) solid;
+  border-color: rgba(255, 195, 130, 0.2) rgba(255, 190, 120, 0.11) rgba(0, 0, 0, 0.55) rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.85),
+    inset 4px -4px 6px -1px rgba(0, 0, 0, 0.6),
+    inset 0 0 3px rgba(0, 0, 0, 0.55);
+}
+/* the opponent is thinking: a faint green line around the board that fades in and out (opacity only) */
+.board::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 3px; opacity: 0; transition: opacity 0.8s ease;
+  box-shadow: inset 0 0 0 1px rgba(143, 255, 208, 0.4), 0 0 30px rgba(143, 255, 208, 0.08);
+}
+.board.thinking::after { opacity: 1; }
+
+/* ---------- light from one side. Sits UNDER the pieces and coordinates (z-index 0). ---------- */
+.board-light {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 3px; overflow: hidden;
+  /* gradual falloff away from the candle, darkest in the far corner (at most ~26 % black) */
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.26) 100%);
+}
+.light-candle, .light-spirit { position: absolute; inset: 0; will-change: opacity; }
+/* the amber pool stays in the candle's corner (about a third of the board) */
+.light-candle.a { background: radial-gradient(ellipse 50% 50% at 0% 100%, rgba(255, 150, 60, 0.22), rgba(255, 140, 60, 0.06) 40%, transparent 72%); animation: candle-draft-a 4.7s linear infinite; }
+.light-candle.b { background: radial-gradient(ellipse 28% 28% at 0% 100%, rgba(255, 185, 100, 0.14), transparent 70%); animation: candle-draft-b 3.1s linear infinite; }
+/* the unseen opponent: an even, full-width green band on the far side. No centre, no shape. */
+.light-spirit {
+  background:
+    linear-gradient(180deg, rgba(143, 255, 208, 0.16) 0, rgba(143, 255, 208, 0.16) 2px, transparent 2px),
+    linear-gradient(180deg, rgba(143, 255, 208, 0.06), rgba(143, 255, 208, 0.015) 20%, transparent 36%);
+  opacity: 0.5; transition: opacity 1.2s ease;
+}
+.board-wrap.mood-pondering .light-spirit { opacity: 0.8; }
+.board-wrap.mood-pleased .light-spirit { opacity: 1; }
+.board-wrap.mood-wary .light-spirit { opacity: 0.3; }
+.board-wrap.mood-draw .light-spirit { opacity: 0.2; }
+.board-wrap.mood-banished .light-spirit { opacity: 0; transition-duration: 2.4s; }
+/* a candle in a gentle draft: uneven, small changes, an occasional short dip */
+@keyframes candle-draft-a { 0% { opacity: 1; } 18% { opacity: 0.9; } 31% { opacity: 0.97; } 46% { opacity: 0.86; } 49% { opacity: 0.72; } 53% { opacity: 0.92; } 72% { opacity: 1; } 88% { opacity: 0.88; } 100% { opacity: 1; } }
+@keyframes candle-draft-b { 0% { opacity: 0.8; } 23% { opacity: 1; } 41% { opacity: 0.7; } 44% { opacity: 0.9; } 67% { opacity: 0.75; } 81% { opacity: 0.95; } 100% { opacity: 0.8; } }
+
 .board-row { display: grid; grid-template-columns: repeat(8, 1fr); }
 .board-row:first-child .square:first-child { border-top-left-radius: 2px; }
 .square {
@@ -104,10 +161,11 @@
 
 .piece { position: relative; z-index: 1; user-select: none; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; transition: transform 0.15s; }
 .square:hover .piece { transform: translateY(-2px) scale(1.04); }
-/* Carved look: a lit upper edge, a dark under-cut and a long candle shadow to the lower right. */
-.piece.bone { color: #efe7d2; text-shadow: 0 -1px 0 #fffaf0, 0 0 1px #000, 0 2px 0 #6d6656, 3px 5px 8px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 220, 170, 0.16); }
-.piece.blood { color: #d0102a; text-shadow: 0 -1px 0 #ff6a5a, 0 0 1px #000, 0 2px 0 #3a0008, 3px 5px 8px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 30, 30, 0.45); }
-.coord { position: absolute; z-index: 2; font-size: 0.7rem; line-height: 1; font-family: var(--font-body); color: var(--bone); text-shadow: 0 0 2px #000, 0 0 3px #000; pointer-events: none; }
+/* Carved pieces lit by the candle at the near-left: a warm rim on that side, a crisp dark outline,
+   an under-cut, a shadow cast up and away from the candle, and a tight contact shadow under the base. */
+.piece.bone { color: #efe7d2; text-shadow: -1px 0 0 #fff3dc, 0 0 1px #000, 0 0 1px #000, 1px 1px 0 #6d6656, 4px -3px 6px rgba(0, 0, 0, 0.7), 0 2px 1px rgba(0, 0, 0, 0.75); }
+.piece.blood { color: #d0102a; text-shadow: -1px 0 0 #ff7a5f, 0 0 1px #000, 0 0 1px #000, 1px 1px 0 #3a0008, 4px -3px 6px rgba(0, 0, 0, 0.7), 0 2px 1px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 30, 30, 0.2); }
+.coord { position: absolute; z-index: 3; font-size: 0.7rem; line-height: 1; font-family: var(--font-body); color: var(--bone); text-shadow: 0 0 2px #000, 0 0 3px #000; pointer-events: none; }
 .rank-label { top: 2px; left: 3px; }
 .file-label { bottom: 2px; right: 3px; }
 @media (max-width: 480px) { .coord { font-size: 0.58rem; } }
@@ -128,11 +186,20 @@
   box-shadow: 0 0 10px 3px rgba(255, 170, 80, 0.5); transform-origin: 50% 100%; animation: chess-flame 1.6s ease-in-out infinite;
 }
 .table-candle-glow {
-  position: absolute; left: 50%; bottom: 30px; width: 340px; height: 340px; margin: 0 0 -170px -170px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 175, 90, 0.22), rgba(255, 140, 60, 0.06) 40%, transparent 66%);
-  animation: chess-breathe 4.4s ease-in-out infinite;
+  position: absolute; left: 50%; bottom: 30px; width: 110px; height: 110px; margin: 0 0 -55px -55px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 175, 90, 0.3), rgba(255, 140, 60, 0.08) 40%, transparent 68%);
+  animation: chess-breathe 4.7s linear infinite;
 }
-@media (max-width: 700px) { .table-candle { display: none; } .board-wrap { --size: min(88vw, 60vh, 600px); } .chess-table { padding: calc(var(--size) * 0.025); } }
+.table-candle-dish {
+  position: absolute; left: -7px; bottom: -4px; width: 28px; height: 9px; border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 35%, #d6b06a, #7a5c2a 60%, #3a2a12);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.7);
+}
+@media (max-width: 700px) {
+  .table-candle, .light-candle.b { display: none; } .board-wrap { --size: min(88vw, 60vh, 600px); --fascia: calc(var(--size) * 0.045); --cap: 0px; }
+  .chess-table { padding: calc(var(--size) * 0.03); }
+  .light-candle.a { animation: none; opacity: 0.85; }
+}
 
 .captured { min-height: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.1rem; }
 .piece.mini { font-size: 1.35rem; }
@@ -164,12 +231,12 @@
 @media (prefers-reduced-motion: reduce) {
   .square.target::after, .chess-status.pondering { animation: none; }
   .board-veil { animation: none; }
-  .ghost-sway, .ghost-opponent .ghost-eyes ellipse, .table-candle-flame, .table-candle-glow { animation: none !important; }
+  .table-candle-flame, .table-candle-glow, .light-candle { animation: none !important; }
+  .light-candle.a { opacity: 0.92; } .light-candle.b { opacity: 0.85; }
   .spirit-puff, .spirit-land { display: none; }
-  .ghost-opponent { transition: opacity 0.4s ease; }
 }
 @keyframes chess-flame { 0%, 100% { transform: scale(1, 1) rotate(-1deg); } 40% { transform: scale(0.92, 1.08) rotate(2deg); } 70% { transform: scale(1.05, 0.95) rotate(-2deg); } }
-@keyframes chess-breathe { 0%, 100% { opacity: 1; } 35% { opacity: 0.8; } 70% { opacity: 0.7; } }
+@keyframes chess-breathe { 0% { opacity: 1; } 22% { opacity: 0.85; } 47% { opacity: 0.94; } 50% { opacity: 0.7; } 55% { opacity: 0.9; } 80% { opacity: 0.82; } 100% { opacity: 1; } }
 
 /* ---------- Possession: a ghost of a piece slides out and back (visual only) ---------- */
 .board-wrap { --cell: calc((var(--size) - 2 * var(--frame)) / 8); }

@@ -3,7 +3,8 @@
 Spook-E is a haunted house that happens to contain games. **The house is the central character.**
 It watches the player, remembers their games and occasionally interferes.
 
-- **The Parlour (Haunted Chess):** an encounter with the spirit that sits across the table.
+- **The Parlour (Haunted Chess):** an encounter with an opponent that is never seen: only its moves
+  and a faint green light on the far side of the board betray it.
 - **The Cellar (Flashlight Maze):** an exploration of the house in the dark.
 - **The Crypt (Crypt of Clips):** the house's collection of memories, the faces that may return.
 - **House Rules (Settings):** how the house behaves.

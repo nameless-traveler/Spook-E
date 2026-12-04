@@ -22,4 +22,5 @@ should support the function (e.g. legal moves glow like will-o'-wisps, the clip 
 - **Accessibility:** every control is a real `<button>`/`<input>`, visible focus ring (wisp glow),
   contrast ≥ 4.5:1 for body text, layouts work down to 360 px wide.
 - **Chess set:** bone-white vs blood-red pieces on an antique inlaid board in a mahogany frame,
-  wisp glow for legal targets, ember ring for check. The spirit opponent sits across the board.
+  wisp glow for legal targets, ember ring for check. The board is set into a thick table and lit
+  from one candle. The opponent is never seen; only its moves and a faint green light betray it.

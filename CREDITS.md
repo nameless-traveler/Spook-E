@@ -22,8 +22,9 @@ project. MIT (this repository).
 
 ## The house (room art, the spirit, omens, prologue)
 
-The parlour (damask wallpaper, wainscot, candles, the rainy window, the portrait of "the first
-owner", the doorway), the cellar and crypt walls, the spirit at the chess table, the Watcher, the
+The parlour (damask wallpaper, wainscot, candles, the rainy window and the figure that appears
+behind it, the portrait of "the first owner", the doorway), the cellar and crypt walls, the
+antique chess table, its candlelight and the opponent's faint green light, the Watcher, the
 possessed piece and the opening doors are all original CSS and inline SVG written for this
 project, in `src/components/`, `src/styles/room.css`, `src/styles/prologue.css` and
 `src/games/chess/`. The clock tick in the prologue is synthesised with the Web Audio API.

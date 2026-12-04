@@ -20,13 +20,19 @@ games feel like they belong to one place.
 4. Under `prefers-reduced-motion: reduce` candle flicker, eye movement and screen fades SHALL stop.
 5. Body text contrast SHALL stay at least 4.5:1 and layouts SHALL work at 360 px wide.
 
-### R2 The spirit at the table
-**User story:** As a chess player, I want to see who I am playing against, so that the opponent
-feels present.
-1. A ghostly opponent SHALL appear above the far side of the board.
-2. Its mood SHALL follow the game: idle, pondering (its turn), pleased (it gives check or wins),
+### R2 The unseen opponent
+**User story:** As a chess player, I want to feel that something is playing against me without
+being shown a character, so that the opponent stays frightening.
+1. There SHALL be no visible opponent figure, face or eyes. Its presence SHALL be shown only by its
+   moves, the status text, a faint, even, full-width green light across the far side of the board
+   (no central hotspot or head-like shape) and the house's omens.
+4. The table SHALL look physically present (a thick top and front edge, bevels, the board set into
+   the tabletop with a raised lip, an inner bevel and a dark groove, a floor shadow)
+   and be lit by two sources: an irregularly flickering candle around the table and a faint green
+   spill from the spirit whose strength follows its mood. Square sizes and click targets SHALL NOT change.
+2. Its mood (which sets the strength of the green light) SHALL follow the game: idle, pondering (its turn), pleased (it gives check or wins),
    wary (it is in check), banished (the player won) and draw.
-3. The opponent SHALL be decorative (`aria-hidden`); the status text stays the accessible source.
+3. The light SHALL be decorative (`aria-hidden`); the status text stays the accessible source.
 
 ### R3 Omens
 **User story:** As a player, I want small, quiet signs that the house is watching between the big
@@ -51,6 +57,11 @@ scares, so that the tension never becomes a predictable rhythm.
 ### R4 The Watcher
 1. A faint silhouette SHALL appear at the edge of the parlour and fade away when the pointer comes
    near it, or after a short time on touch screens. It SHALL last at most `WATCHER_MAX_MS`.
+3. In the window it SHALL be a large, motionless dark figure covering about 75 % of the glass,
+   behind the rain, revealed by a weak flicker of moonlight local to the window (no more than two
+   flickers per second, no movement, no sound). Under reduced motion it SHALL only fade.
+4. It SHALL appear on the menu as well as in games, through the same omen scheduler and the same
+   component (`useHouseOmens`, `Watcher`); there is no second timer.
 2. It SHALL be `aria-hidden` and SHALL NOT intercept pointer input.
 
 ### R5 Possession

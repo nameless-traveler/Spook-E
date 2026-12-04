@@ -37,7 +37,7 @@ Five specs, each with `requirements.md` (user stories + numbered acceptance crit
 | `chess` | setup (difficulty, colour), click-to-move rules, opponent strength per level, pause behaviour |
 | `clip-library` | sources, supported formats, upload / folder import / drag-and-drop, previews, count consistency |
 | `flashlight-maze` | maze sizes, generation guarantees (fully connected, valid keys and exit), movement, occluded flashlight, the eyes, pause freeze, independence from other games |
-| `haunted-house` | R1 rooms of the house, R2 the spirit at the table, R3 omen scheduling, R4 the Watcher, R5 Possession, R6 the prologue, R7 the house remembers |
+| `haunted-house` | R1 rooms of the house, R2 the unseen opponent, R3 omen scheduling, R4 the Watcher, R5 Possession, R6 the prologue, R7 the house remembers |
 
 The acceptance criteria were written so each one maps to a test. For example *R1.4 "a clock jump
 of more than 1 s counts as 1 s"* became `scheduler.test.ts › a clock jump (sleeping laptop) does
@@ -166,6 +166,12 @@ and pushed only after tests, type-check, lint, build and the browser smoke run p
 6. the prologue (candle, ticking clock, doors);
 7. the house's memory and its greeting;
 8. media capture (`scripts/capture-media.mjs`), this write-up and the review.
+
+Two later rounds changed the look again after the user reviewed screenshots: the figure in the
+window became a large, motionless shape revealed by a weak flicker, and a visible figure at the
+chess table was later removed at the user's request; the opponent is now unseen. The board was
+redrawn as set into a thick table. Each round was measured before and after with
+`scripts/perf-chess.mjs`, and `scripts/geometry-chess.mjs` checked the squares did not move.
 
 Because the omen system was added *beside* the scare system rather than inside it, none of the
 existing scare tests had to change, and a new property test proves the scare schedule is

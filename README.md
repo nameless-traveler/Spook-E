@@ -5,20 +5,21 @@
 <p align="center"><strong>The House That Plays Back</strong><br>
 <em>Play a quiet little game. Something is watching.</em></p>
 
-<p align="center"><img src="docs/media/hero.png" width="860" alt="The parlour: a hooded spirit sits across an antique chess table, a candle burns on the table, rain runs down a tall window where a dark figure stands outside, a doorway waits on the right."></p>
+<p align="center"><img src="docs/media/hero.png" width="860" alt="The parlour: an antique chessboard set into a thick wooden table, lit by one candle at its corner, in a dark room with a rain-streaked window and a doorway."></p>
 
 Spook-E is a haunted house that happens to contain games. **The house is the main character.**
 It watches you, it remembers your games and, now and then, it interferes.
 
-- **The Parlour (Haunted Chess):** sit down across the table from the spirit. It leans in when it
-  thinks, grins when it gives check and dissolves if you beat it.
+- **The Parlour (Haunted Chess):** sit down at an antique board set into a heavy table, by the
+  light of one candle. Your opponent is never seen. You only know it is there because its pieces
+  move, and because a faint green light on the far side of the board grows while it thinks.
 - **The Cellar (Flashlight Maze):** feel your way through the dark with a failing flashlight.
   No chess needed.
 - **The Crypt (Crypt of Clips):** the house's collection of memories: the faces that may return.
 - **House Rules (Settings):** how often the house may strike, and whether it should forget you.
 
-The house speaks in two voices. **Omens** are quiet: a figure stands outside the rainy window and
-is gone when you look at it, the candles gutter, one of your pieces slides across the board by
+The house speaks in two voices. **Omens** are quiet: the moonlight in the rainy window flickers
+and, for a few seconds, a tall dark figure stands motionless behind the glass (on the menu too), the candles gutter, one of your pieces slides across the board by
 itself and then slips back. **Scares** are loud: at a moment nobody can predict, a full-screen
 jump scare tears through the screen. When either is over, your game is exactly where you left it.
 

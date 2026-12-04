@@ -100,3 +100,30 @@ describe('Haunted Chess', () => {
     expect(screen.queryByTestId('phantom')).toBeNull();
   });
 });
+
+// haunted-house R2: the opponent is never seen; ghostMood() only drives the faint green light
+describe('the unseen opponent', () => {
+  const wrap = () => document.querySelector('.board-wrap') as HTMLElement;
+
+  it('draws no figure, face or eyes at the table', () => {
+    setup();
+    fireEvent.click(screen.getByText('Begin the séance'));
+    expect(document.querySelector('.ghost-opponent')).toBeNull();
+    expect(wrap().querySelector('svg')).toBeNull();
+    expect(wrap().querySelector('.light-spirit')).not.toBeNull();
+    expect(wrap().querySelector('.light-spirit')?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('its mood classes control the green light: idle, pondering while it thinks, pleased when it wins', () => {
+    setup();
+    fireEvent.click(screen.getByLabelText(/Bone \(white\)/));
+    fireEvent.click(screen.getByText('Begin the séance'));
+    expect(wrap()).toHaveClass('mood-idle');
+    fireEvent.click(sq('e2'));
+    fireEvent.click(sq('e4'));
+    expect(wrap()).toHaveClass('mood-pondering');
+    expect(wrap()).not.toHaveClass('mood-idle');
+    fireEvent.click(screen.getByText(/Resign/));
+    expect(wrap()).toHaveClass('mood-pleased');
+  });
+});

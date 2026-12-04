@@ -4,7 +4,6 @@ import type { GameProps } from '../types';
 import type { Level } from './engine';
 import { createEngineClient, type EngineClient } from './engineClient';
 import { playBoardSound } from './sounds';
-import { GhostOpponent } from './GhostOpponent';
 import { ghostMood } from './ghost';
 import { pickPhantomMove, type PhantomMove } from './phantom';
 import './chess.css';
@@ -310,10 +309,10 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
 
   return (
     <div className="chess-layout">
-      <div className="board-wrap">
-        <GhostOpponent mood={mood} />
+      <div className={`board-wrap mood-${mood}`}>
         <div className="chess-table">
           <div className="table-candle" aria-hidden="true">
+            <div className="table-candle-dish" />
             <div className="table-candle-glow" />
             <div className="table-candle-flame" />
             <div className="table-candle-wax" />
@@ -370,6 +369,11 @@ export function ChessGame({ paused, gameVolume, onPhaseChange, omen }: GameProps
               })}
             </div>
           ))}
+          <div className="board-light" aria-hidden="true">
+            <div className="light-candle a" />
+            <div className="light-candle b" />
+            <div className="light-spirit" />
+          </div>
           {phantom ? (
             <PhantomPiece key={phantom.key} move={phantom} files={files} ranks={ranks} />
           ) : null}

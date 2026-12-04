@@ -64,3 +64,13 @@ flowchart LR
   moves; prologue skip and session flag.
 - Smoke: prologue skip, parlour visible, `omen` in chess leaves the board unchanged, `boo` still
   freezes both games.
+
+## The unseen opponent and the table (later revision)
+- The visible figure at the table was removed at the user's request. `ghostMood()` stays and sets a
+  `mood-*` class on `.board-wrap`, which only changes the opacity of an even green band on the far
+  side of the board (`.light-spirit`).
+- The board is drawn as set into the table: `.board` is the raised lip (lit faces toward the candle at
+  the near-left), `.board::before` the inner bevel lit the opposite way, then a groove and a contact
+  shadow. `.board-light` (z-index 0) sits under the pieces and coordinates and holds the falloff, the
+  amber pool and the green band. `.chess-table::after` is the front edge, `::before` the floor shadow.
+- Square sizes are checked unchanged by `scripts/geometry-chess.mjs`.

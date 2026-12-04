@@ -9,6 +9,9 @@
 - [x] 7. The house remembers (R7)
 - [x] 8. Presentation: hero image, GIF, README, Kiro write-up, review, submission check
 
+- [x] 9. Window apparition on the menu and in games (one hook, one component); the spirit as a silhouette; the 2.5D table with candle and spirit light; darker parlour during play (`scripts/perf-chess.mjs` before/after)
+- [x] 10. The opponent becomes unseen (figure removed); the board is set into a thick table; light from one side; carved pieces
+
 ## Later (only if time is left after the feature freeze checks)
 
 - [ ] L1. A better portrait face: less cartoonish, more like an old oil painting (user request).
