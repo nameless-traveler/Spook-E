@@ -1,0 +1,62 @@
+/* The prologue: a candle lights, the name warms into view, the doors of the house open.
+   Timeline 6.4 s (PROLOGUE_MS). Only transform and opacity animate. */
+.prologue { position: fixed; inset: 0; z-index: 60; perspective: 1600px; overflow: hidden; cursor: pointer; }
+
+.prologue-door {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 6%, rgba(0, 0, 0, 0.35) 6% 6.6%, rgba(0, 0, 0, 0) 6.6% 47%, rgba(0, 0, 0, 0.35) 47% 47.6%, rgba(0, 0, 0, 0) 47.6% 93%, rgba(0, 0, 0, 0.35) 93% 93.6%, rgba(0, 0, 0, 0) 93.6%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 9px, rgba(0, 0, 0, 0.18) 9px 11px, rgba(0, 0, 0, 0) 11px 23px),
+    linear-gradient(180deg, #1c0f09, #0e0705);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.9);
+  animation: door-open 1.8s cubic-bezier(0.55, 0.05, 0.35, 1) 4.4s forwards;
+}
+.prologue-door.left { left: 0; transform-origin: 0 50%; --swing: -104deg; }
+.prologue-door.right { right: 0; transform-origin: 100% 50%; --swing: 104deg; }
+.prologue-door::after {
+  content: ''; position: absolute; top: 74%; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0c07a, #6b5228); box-shadow: 0 0 10px rgba(255, 170, 80, 0.25);
+}
+.prologue-door.left::after { right: 18px; }
+.prologue-door.right::after { left: 18px; }
+
+.prologue-light { position: absolute; left: 50%; top: 64%; animation: light-out 0.6s ease 4.2s forwards; }
+.prologue-glow {
+  position: absolute; left: 0; top: 0; width: 120vmin; height: 120vmin; margin: -60vmin 0 0 -60vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 175, 90, 0.34) 0%, rgba(255, 140, 60, 0.12) 22%, rgba(255, 120, 50, 0.03) 45%, transparent 62%);
+  opacity: 0; animation: glow-in 1.6s ease-out 0.8s forwards;
+}
+.prologue-candle { position: absolute; left: -7px; top: -10px; width: 14px; height: 60px; }
+.prologue-wax {
+  position: absolute; left: 2px; top: 14px; width: 10px; height: 46px; border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #8f8570, #e8e2d0 45%, #7c735f); box-shadow: inset 0 3px 0 rgba(255, 240, 210, 0.5);
+}
+.prologue-flame {
+  position: absolute; left: 2px; top: -6px; width: 10px; height: 20px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fff7dc 0%, #ffd47e 34%, #ff8a2a 70%, rgba(255, 90, 20, 0) 100%);
+  box-shadow: 0 0 14px 5px rgba(255, 170, 80, 0.5); transform-origin: 50% 100%; transform: scale(0);
+  animation: ignite 0.7s ease-out 0.6s forwards, prologue-flicker 1.3s ease-in-out 1.3s infinite;
+}
+
+.prologue-title {
+  position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none;
+  opacity: 0; animation: title-in 1.4s ease-out 1.6s forwards, light-out 0.6s ease 4.2s forwards;
+}
+.prologue-name { margin: 0; font-size: clamp(3.5rem, 14vw, 8rem); line-height: 0.95; color: var(--blood); text-shadow: 0 0 26px rgba(255, 120, 60, 0.5), 0 6px 0 #1a0004; }
+.prologue-sub { margin: 0.8rem 0 0; color: var(--brass); letter-spacing: 0.4em; text-transform: uppercase; font-size: clamp(0.72rem, 1.8vw, 0.95rem); }
+
+.prologue-skip { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 2; }
+
+@keyframes ignite { 0% { transform: scale(0); } 60% { transform: scale(1.3, 1.5); } 100% { transform: scale(1); } }
+@keyframes prologue-flicker { 0%, 100% { transform: scale(1); } 30% { transform: scale(0.92, 1.08); } 60% { transform: scale(1.05, 0.95); } }
+@keyframes glow-in { to { opacity: 1; } }
+@keyframes title-in { to { opacity: 1; } }
+@keyframes light-out { to { opacity: 0; } }
+@keyframes door-open { to { transform: rotateY(var(--swing)); opacity: 0.85; } }
+
+/* Reduced motion: no doors, no ignition; a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  .prologue { background: #050407; animation: light-out 0.5s ease 0.7s forwards; }
+  .prologue-door, .prologue-light { display: none; }
+  .prologue-title { opacity: 1; animation: none; }
+}

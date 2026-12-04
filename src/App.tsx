@@ -4,6 +4,8 @@ import { Watcher } from './components/Watcher';
 import { ScareLibraryProvider, useScareLibrary } from './core/library/ScareLibrary';
 import { HouseContext, type HouseApi, type RoomOmen } from './core/house/HouseContext';
 import { sceneFor } from './core/house/scene';
+import { hasSeenPrologue, markPrologueSeen } from './core/house/prologue';
+import { Prologue } from './screens/Prologue';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { findGame, games } from './games/registry';
 import { CryptScreen } from './screens/CryptScreen';
@@ -35,7 +37,17 @@ function Router() {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [roomOmen, setRoomOmenState] = useState<{ omen: RoomOmen; onGone: () => void } | null>(null);
   const lib = useScareLibrary();
+  const [prologue, setPrologue] = useState(false);
   const toMenu = useCallback(() => setScreen({ name: 'menu' }), []);
+  // After the content warning (never before it), the house opens its doors once per session.
+  const enterHouse = useCallback(() => {
+    setScreen({ name: 'menu' });
+    if (!hasSeenPrologue()) {
+      markPrologueSeen();
+      setPrologue(true);
+    }
+  }, []);
+  const endPrologue = useCallback(() => setPrologue(false), []);
 
   const house = useMemo<HouseApi>(
     () => ({
@@ -61,7 +73,7 @@ function Router() {
   let content;
   switch (screen.name) {
     case 'warning':
-      content = <WarningGate onAccept={toMenu} />;
+      content = <WarningGate onAccept={enterHouse} />;
       break;
     case 'settings':
       content = <SettingsScreen settings={settings} onChange={updateSettings} onBack={toMenu} />;
@@ -102,7 +114,10 @@ function Router() {
         doorway={omen?.spot === 'doorway' ? watcher : null}
         edge={omen?.spot === 'edge' ? watcher : null}
       />
-      <div className="app">{content}</div>
+      <div className="app" inert={prologue}>
+        {content}
+      </div>
+      {prologue ? <Prologue gameVolume={settings.gameVolume} onDone={endPrologue} /> : null}
       {omen?.kind === 'disturbance' ? <div key={omen.key} className="house-dim" aria-hidden="true" /> : null}
     </HouseContext.Provider>
   );

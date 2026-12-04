@@ -77,8 +77,17 @@ try {
     await page.getByRole('heading', { name: 'This place is haunted' }).waitFor();
     await shot('01-warning');
   });
-  await step('menu lists the games and the scare count', async () => {
+  await step('the prologue plays after the warning and Esc skips it', async () => {
     await page.getByRole('button', { name: 'I dare to enter' }).click();
+    await page.getByTestId('prologue').waitFor({ timeout: 2000 });
+    await page.waitForTimeout(2800);
+    await page.screenshot({ path: join(outDir, '01b-prologue-candle.png') });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: join(outDir, '01c-prologue-doors.png') });
+    await page.keyboard.press('Escape');
+    await page.getByTestId('prologue').waitFor({ state: 'detached', timeout: 2000 });
+  });
+  await step('menu lists the games and the scare count', async () => {
     await page.getByRole('button', { name: /Haunted Chess/ }).waitFor();
     await page.getByText(/scares? lurking/).waitFor();
     await page.waitForTimeout(400);
