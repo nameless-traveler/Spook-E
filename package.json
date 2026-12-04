@@ -5,6 +5,9 @@
   "description": "Light browser games haunted by unpredictable jump scares. Kiroween 2026, Costume Contest.",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "scares:manifest": "node scripts/build-scare-manifest.mjs",
     "predev": "npm run scares:manifest",
