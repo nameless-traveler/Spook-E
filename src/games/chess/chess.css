@@ -1,0 +1,83 @@
+/* Haunted Chess: bone vs blood on dark stone. */
+.chess-setup legend { font-weight: 600; margin-bottom: 0.5rem; }
+.choice-group { border: 0; padding: 0; margin: 0; }
+.choice-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.choice {
+  position: relative; display: grid; gap: 0.2rem; padding: 0.9rem 1rem; cursor: pointer; border-radius: 12px;
+  background: rgba(7, 6, 10, 0.6); border: 1px solid rgba(232, 226, 208, 0.16);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.choice:hover { border-color: rgba(143, 255, 208, 0.4); transform: translateY(-1px); }
+.choice.chosen { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember), 0 0 22px rgba(255, 77, 61, 0.25); }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice:has(input:focus-visible) { outline: 2px solid var(--wisp); outline-offset: 3px; }
+.choice-title { font-size: 1.25rem; color: var(--bone); }
+.choice-title.display { font-size: 1.5rem; color: var(--blood); }
+.choice-blurb { font-size: 0.88rem; color: var(--bone-dim); }
+
+.chess-layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; }
+@media (max-width: 860px) { .chess-layout { grid-template-columns: 1fr; } }
+
+.board-wrap { display: grid; gap: 0.5rem; justify-items: center; }
+.board {
+  --size: min(88vw, 72vh, 640px);
+  position: relative; width: var(--size); height: var(--size); display: grid; grid-template-rows: repeat(8, 1fr);
+  border-radius: 10px; overflow: hidden;
+  border: 10px solid #1a1219;
+  box-shadow: 0 0 0 1px rgba(179, 0, 27, 0.45), 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 60px rgba(179, 0, 27, 0.18);
+}
+.board.thinking { box-shadow: 0 0 0 1px rgba(143, 255, 208, 0.35), 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 70px rgba(143, 255, 208, 0.12); }
+.board-row { display: grid; grid-template-columns: repeat(8, 1fr); }
+.square {
+  position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center;
+  font-size: calc(var(--size) / 8 * 0.78); line-height: 1;
+}
+.square.light { background: radial-gradient(circle at 30% 30%, #4a4150, #3a3240); }
+.square.dark { background: radial-gradient(circle at 70% 70%, #221b27, #17121b); }
+.square.last::before { content: ''; position: absolute; inset: 0; background: rgba(179, 0, 27, 0.22); }
+.square.selected::before { content: ''; position: absolute; inset: 0; background: rgba(143, 255, 208, 0.18); box-shadow: inset 0 0 0 3px rgba(143, 255, 208, 0.75); }
+.square.target::after {
+  content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(143, 255, 208, 0.95), rgba(143, 255, 208, 0.15) 70%, transparent);
+  box-shadow: 0 0 14px rgba(143, 255, 208, 0.8); animation: wisp 1.8s ease-in-out infinite;
+}
+.square.target.capture::after {
+  width: 86%; height: 86%; background: transparent; border: 3px solid rgba(143, 255, 208, 0.85);
+  box-shadow: 0 0 16px rgba(143, 255, 208, 0.6), inset 0 0 12px rgba(143, 255, 208, 0.4);
+}
+.square.check { box-shadow: inset 0 0 0 3px var(--ember), inset 0 0 26px rgba(255, 77, 61, 0.85); }
+.square:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--wisp); }
+@keyframes wisp { 0%, 100% { transform: scale(0.85); opacity: 0.75; } 50% { transform: scale(1.1); opacity: 1; } }
+
+.piece { position: relative; z-index: 1; user-select: none; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; transition: transform 0.15s; }
+.square:hover .piece { transform: translateY(-2px) scale(1.04); }
+.piece.bone { color: #efe7d2; text-shadow: 0 0 1px #000, 0 2px 0 #6d6656, 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 18px rgba(232, 226, 208, 0.18); }
+.piece.blood { color: #c3001f; text-shadow: 0 0 1px #000, 0 2px 0 #4a000b, 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 16px rgba(255, 30, 30, 0.45); }
+.coord { position: absolute; font-size: 0.7rem; font-family: var(--font-body); color: rgba(232, 226, 208, 0.45); pointer-events: none; }
+.rank-label { top: 3px; left: 4px; }
+.file-label { bottom: 2px; right: 5px; }
+
+.captured { min-height: 1.8rem; display: flex; flex-wrap: wrap; gap: 0.1rem; width: var(--size, 100%); max-width: min(88vw, 640px); }
+.piece.mini { font-size: 1.5rem; }
+
+.board-veil {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: 0.75rem; text-align: center; padding: 1rem;
+  background: radial-gradient(circle, rgba(7, 6, 10, 0.75), rgba(7, 6, 10, 0.95)); animation: veil 0.6s ease-out;
+}
+.board-veil h3 { font-size: clamp(2rem, 7vw, 3.4rem); color: var(--blood); text-shadow: 0 0 20px rgba(179, 0, 27, 0.6); }
+.board-veil.win h3 { color: var(--wisp); text-shadow: 0 0 22px rgba(143, 255, 208, 0.55); }
+.board-veil.draw h3 { color: var(--bone); }
+@keyframes veil { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(2px); } }
+
+.chess-side { position: sticky; top: 1rem; }
+.chess-status { font-size: 1.1rem; margin: 0; min-height: 3rem; }
+.chess-status.pondering { color: var(--wisp); animation: ponder 1.6s ease-in-out infinite; }
+@keyframes ponder { 50% { opacity: 0.55; } }
+.move-list { margin: 0; padding: 0; list-style: none; max-height: 40vh; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.9rem; display: grid; gap: 0.15rem; }
+.move-list li { display: grid; grid-template-columns: 2.2rem 1fr 1fr; }
+.move-no { color: var(--bone-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .square.target::after, .chess-status.pondering { animation: none; }
+  .board-veil { animation: none; }
+}

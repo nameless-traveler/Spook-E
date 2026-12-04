@@ -13,7 +13,7 @@
 
 ### R3 Opponent
 1. The opponent SHALL run off the main thread (Web Worker) with a main-thread fallback.
-2. Beginner: 1-ply search, random legal move ~40 % of the time. Intermediate: 2-ply. Hard: 3-ply alpha-beta.
+2. Beginner: 1-ply search, random legal move ~40 % of the time. Intermediate: 2-ply + short capture search. Hard: iterative deepening up to 4-ply alpha-beta within a ~2 s budget.
 3. For any non-terminal position every level SHALL return a legal move; for a terminal one, none.
 
 ### R4 Freeze
