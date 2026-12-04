@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Settings } from '../core/settings';
 import { useDocumentHidden } from '../core/useDocumentHidden';
 import { ScareOverlay } from '../core/scare/ScareOverlay';
@@ -6,7 +6,19 @@ import { useScareDirector } from '../core/scare/useScareDirector';
 import type { MediaResolver, ScareItem } from '../core/scare/types';
 import { GameErrorBoundary } from '../games/GameErrorBoundary';
 import { ROOM_NAMES } from '../core/house/scene';
-import type { GameModule, GamePhase } from '../games/types';
+import { useHouse, type WatcherSpot } from '../core/house/HouseContext';
+import { useOmenDirector } from '../core/omen/useOmenDirector';
+import type { OmenKind } from '../core/omen/omens';
+import type { GameModule, GameOmen, GamePhase } from '../games/types';
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+function watcherSpot(): WatcherSpot {
+  if (typeof window === 'undefined' || window.innerWidth < 700) return 'edge';
+  return Math.random() < 0.6 ? 'window' : 'doorway';
+}
 
 interface Props {
   game: GameModule;
@@ -37,13 +49,47 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
   });
   const { newRound } = director;
 
+  // Omens: the house's quiet voice. The Watcher and the Disturbance live in the room;
+  // game omens (Possession) go to the game as a prop. None of them pause or change the game.
+  const { meta: gameMeta } = game;
+  const kinds = useMemo<OmenKind[]>(() => {
+    const scene = gameMeta.scene ?? 'parlour';
+    const k: OmenKind[] = [];
+    if (scene === 'parlour') k.push('watcher');
+    if (scene !== 'cellar' && !prefersReducedMotion()) k.push('disturbance');
+    return [...k, ...(gameMeta.omens ?? [])];
+  }, [gameMeta]);
+  const omens = useOmenDirector({
+    counting: phase === 'playing' && !userPaused && !hidden,
+    scaring: director.active !== null,
+    kinds,
+  });
+  const { newRound: omenNewRound, end: endOmen } = omens;
+  const house = useHouse();
+  useEffect(() => {
+    const a = omens.active;
+    if (a && (a.kind === 'watcher' || a.kind === 'disturbance')) {
+      house.setRoomOmen({ kind: a.kind, key: a.key, spot: watcherSpot() }, endOmen);
+    } else {
+      house.setRoomOmen(null);
+    }
+  }, [omens.active, house, endOmen]);
+  useEffect(() => () => house.setRoomOmen(null), [house]);
+  const gameOmen = useMemo<GameOmen | null>(
+    () => (omens.active?.kind === 'possession' ? { kind: 'possession', key: omens.active.key } : null),
+    [omens.active],
+  );
+
   const onPhaseChange = useCallback(
     (next: GamePhase) => {
-      if (next === 'playing' && phaseRef.current !== 'playing') newRound();
+      if (next === 'playing' && phaseRef.current !== 'playing') {
+        newRound();
+        omenNewRound();
+      }
       phaseRef.current = next;
       setPhase(next);
     },
-    [newRound],
+    [newRound, omenNewRound],
   );
 
   const paused = director.active !== null || userPaused || hidden;
@@ -75,7 +121,13 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit }: Props
 
       <div className="wide game-host" aria-hidden={director.active ? true : undefined}>
         <GameErrorBoundary gameTitle={meta.title} onExit={onExit}>
-          <Component paused={paused} gameVolume={settings.gameVolume} onPhaseChange={onPhaseChange} onExit={onExit} />
+          <Component
+            paused={paused}
+            gameVolume={settings.gameVolume}
+            onPhaseChange={onPhaseChange}
+            onExit={onExit}
+            omen={gameOmen}
+          />
         </GameErrorBoundary>
       </div>
 

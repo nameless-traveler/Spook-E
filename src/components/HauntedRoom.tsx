@@ -13,13 +13,15 @@ interface Props {
   disturbed?: boolean;
   /** A game is being played: keep the walls clear of the game's controls. */
   busy?: boolean;
+  /** Something at the edge of the screen (the Watcher on small screens). */
+  edge?: ReactNode;
 }
 
 /**
  * The house itself: the room drawn behind every screen. Purely decorative
  * (aria-hidden, no pointer events). Only transform and opacity are animated.
  */
-export function HauntedRoom({ scene, doorway, outside, disturbed = false, busy = false }: Props) {
+export function HauntedRoom({ scene, doorway, outside, edge, disturbed = false, busy = false }: Props) {
   return (
     <div className={`room ${scene}${disturbed ? ' disturbed' : ''}${busy ? ' busy' : ''}`} aria-hidden="true" data-scene={scene}>
       <div className="room-wall" />
@@ -50,7 +52,7 @@ export function HauntedRoom({ scene, doorway, outside, disturbed = false, busy =
       {scene === 'parlour' ? <div className="spectral-mist" /> : null}
       <div className="grain" />
       <div className="vignette" />
-      <div className="room-dim" />
+      <div className="room-edge">{edge}</div>
     </div>
   );
 }

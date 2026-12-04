@@ -1,6 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { HauntedRoom } from './components/HauntedRoom';
+import { Watcher } from './components/Watcher';
 import { ScareLibraryProvider, useScareLibrary } from './core/library/ScareLibrary';
+import { HouseContext, type HouseApi, type RoomOmen } from './core/house/HouseContext';
 import { sceneFor } from './core/house/scene';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { findGame, games } from './games/registry';
@@ -26,11 +28,21 @@ export function App({ probe }: { probe?: Probe } = {}) {
   );
 }
 
+const noop = () => {};
+
 function Router() {
   const [screen, setScreen] = useState<Screen>({ name: 'warning' });
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
+  const [roomOmen, setRoomOmenState] = useState<{ omen: RoomOmen; onGone: () => void } | null>(null);
   const lib = useScareLibrary();
   const toMenu = useCallback(() => setScreen({ name: 'menu' }), []);
+
+  const house = useMemo<HouseApi>(
+    () => ({
+      setRoomOmen: (omen, onGone = noop) => setRoomOmenState(omen ? { omen, onGone } : null),
+    }),
+    [],
+  );
 
   const updateSettings = useCallback((next: Settings) => setSettings(saveSettings(next)), []);
   const game = screen.name === 'game' ? findGame(screen.id) : undefined;
@@ -75,10 +87,23 @@ function Router() {
       content = menu;
   }
 
+  // Omens only exist inside a game screen (GameScreen clears them when it leaves).
+  const omen = screen.name === 'game' ? roomOmen?.omen : undefined;
+  const watcher =
+    omen?.kind === 'watcher' ? <Watcher key={omen.key} spot={omen.spot} onGone={roomOmen?.onGone ?? noop} /> : null;
+
   return (
-    <>
-      <HauntedRoom scene={scene} busy={screen.name === 'game'} />
+    <HouseContext.Provider value={house}>
+      <HauntedRoom
+        scene={scene}
+        busy={screen.name === 'game'}
+        disturbed={omen?.kind === 'disturbance'}
+        outside={omen?.spot === 'window' ? watcher : null}
+        doorway={omen?.spot === 'doorway' ? watcher : null}
+        edge={omen?.spot === 'edge' ? watcher : null}
+      />
       <div className="app">{content}</div>
-    </>
+      {omen?.kind === 'disturbance' ? <div key={omen.key} className="house-dim" aria-hidden="true" /> : null}
+    </HouseContext.Provider>
   );
 }

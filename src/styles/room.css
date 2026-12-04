@@ -233,3 +233,30 @@
 @media (prefers-reduced-motion: reduce) {
   .candle-glow, .flame, .window-rain, .window-cloud, .curtain, .spectral-mist { animation: none !important; }
 }
+
+/* ---------- the Watcher (haunted-house R4) ---------- */
+.room-edge { position: absolute; right: 0; top: 34vh; width: 90px; height: 150px; }
+.watcher {
+  position: absolute; opacity: 0; --wb: #020203; --ws: rgba(170, 190, 225, 0.38); --we: rgba(232, 244, 255, 0.85);
+  animation: watcher-in 1.4s ease-out forwards; transition: opacity 0.4s ease, transform 0.45s ease;
+}
+.watcher svg { display: block; overflow: visible; }
+.watcher-body { fill: var(--wb); stroke: var(--ws); stroke-width: 1.2; }
+.watcher-eye { fill: var(--we); filter: drop-shadow(0 0 3px var(--we)); }
+.watcher.window { left: 20%; bottom: 10%; width: 60%; height: 44%; }
+.watcher.doorway { left: 14%; bottom: 0; width: 72%; height: 70%; --wb: rgba(205, 215, 230, 0.12); --ws: rgba(143, 255, 208, 0.22); --we: rgba(143, 255, 208, 0.9); }
+.watcher.edge { right: -30px; top: 0; width: 90px; height: 150px; --wb: rgba(205, 215, 230, 0.16); --ws: rgba(143, 255, 208, 0.25); --we: rgba(143, 255, 208, 0.9); }
+.watcher.fleeing { animation: none; opacity: 0; transform: translateX(16px); }
+@keyframes watcher-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- the Disturbance: the lights gutter (fewer than 2 dips per second, darkening only) ---------- */
+.house-dim {
+  position: fixed; inset: 0; z-index: 30; pointer-events: none; background: #000; opacity: 0;
+  animation: house-dim 1.6s ease-in-out forwards;
+}
+@keyframes house-dim { 0% { opacity: 0; } 14% { opacity: 0.5; } 32% { opacity: 0.12; } 52% { opacity: 0.58; } 76% { opacity: 0.2; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .watcher.fleeing { transform: none; }
+  .house-dim { display: none; }
+}
