@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on save in src",
+      "trigger": "PostFileSave",
+      "description": "Runs the Vitest suite whenever a file under src/ is saved, so regressions in the scare engine, library or games show up immediately.",
+      "matcher": "(^|[\\\\/])src[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run --reporter=dot 2>&1 | tail -15",
+        "timeout": 120
+      }
+    }
+  ]
+}

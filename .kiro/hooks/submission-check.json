@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Kiroween submission checklist on request",
+      "trigger": "UserPromptSubmit",
+      "description": "When the user's message contains \"submission check\", runs the Kiroween checklist (licence, .kiro not ignored, README sections, credits, workflow, remote) and gives the result to the agent.",
+      "action": {
+        "type": "command",
+        "command": "if grep -qi 'submission check'; then npm run --silent submission:check -- --no-build 2>&1; fi; exit 0",
+        "timeout": 120
+      }
+    }
+  ]
+}

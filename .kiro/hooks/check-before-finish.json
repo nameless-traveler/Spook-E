@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Type-check and lint before finishing",
+      "trigger": "Stop",
+      "description": "Runs npm run check (tsc + ESLint) when the agent is about to end its turn; if it fails, the errors are sent back and the agent keeps working.",
+      "action": {
+        "type": "command",
+        "command": "out=$(npm run --silent check 2>&1) || { echo \"npm run check failed. Fix these before finishing:\" >&2; echo \"$out\" | tail -40 >&2; exit 1; }",
+        "timeout": 120
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Rebuild scare manifest and check credits",
+      "trigger": "PostFileCreate",
+      "description": "When a file is created in public/scares/, regenerates manifest.json and warns if CREDITS.md does not list the new clip (copyright safety). Never blocks.",
+      "matcher": "public[\\\\/]scares[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "npm run --silent scares:manifest; node scripts/check-credits.mjs; exit 0",
+        "timeout": 60
+      }
+    }
+  ]
+}
