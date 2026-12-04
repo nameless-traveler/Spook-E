@@ -1,5 +1,9 @@
 import { BRAND } from '../config/brand';
 import { ROOM_NAMES } from '../core/house/scene';
+import { useHouseOmens } from '../core/house/useHouseOmens';
+import { useDocumentHidden } from '../core/useDocumentHidden';
+
+const MENU_OMENS = ['watcher'] as const;
 import type { GameModule } from '../games/types';
 
 interface Props {
@@ -10,10 +14,15 @@ interface Props {
   onPlay: (id: string) => void;
   onCrypt: () => void;
   onSettings: () => void;
+  /** False while something covers the menu (the prologue): the house waits. */
+  watched?: boolean;
 }
 
 /** The hall of the house: every game is a door into one of its rooms. */
-export function MainMenu({ games, scareCount, greeting, onPlay, onCrypt, onSettings }: Props) {
+export function MainMenu({ games, scareCount, greeting, onPlay, onCrypt, onSettings, watched = true }: Props) {
+  // The same omen scheduler as in games: now and then a figure stands outside the window.
+  const hidden = useDocumentHidden();
+  useHouseOmens({ place: 'menu', counting: watched && !hidden, scaring: false, kinds: MENU_OMENS });
   return (
     <main className="screen menu">
       <header className="menu-hero center">

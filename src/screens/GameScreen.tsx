@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Settings } from '../core/settings';
 import { useDocumentHidden } from '../core/useDocumentHidden';
 import { ScareOverlay } from '../core/scare/ScareOverlay';
@@ -6,19 +6,14 @@ import { useScareDirector } from '../core/scare/useScareDirector';
 import type { MediaResolver, ScareItem } from '../core/scare/types';
 import { GameErrorBoundary } from '../games/GameErrorBoundary';
 import { ROOM_NAMES } from '../core/house/scene';
-import { useHouse, type WatcherSpot } from '../core/house/HouseContext';
-import { useOmenDirector } from '../core/omen/useOmenDirector';
+import { useHouseOmens } from '../core/house/useHouseOmens';
 import type { OmenKind } from '../core/omen/omens';
-import type { GameModule, GameOmen, GamePhase, GameResult } from '../games/types';
+import type { GameModule, GamePhase, GameResult } from '../games/types';
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
-function watcherSpot(): WatcherSpot {
-  if (typeof window === 'undefined' || window.matchMedia?.('(max-width: 700px)').matches) return 'edge';
-  return Math.random() < 0.6 ? 'window' : 'doorway';
-}
 
 interface Props {
   game: GameModule;
@@ -62,26 +57,12 @@ export function GameScreen({ game, settings, pool, resolveMedia, onExit, onResul
     if (scene !== 'cellar' && !prefersReducedMotion()) k.push('disturbance');
     return [...k, ...(gameMeta.omens ?? [])];
   }, [gameMeta]);
-  const omens = useOmenDirector({
+  const { gameOmen, newRound: omenNewRound } = useHouseOmens({
+    place: 'game',
     counting: phase === 'playing' && !userPaused && !hidden,
     scaring: director.active !== null,
     kinds,
   });
-  const { newRound: omenNewRound, end: endOmen } = omens;
-  const house = useHouse();
-  useEffect(() => {
-    const a = omens.active;
-    if (a && (a.kind === 'watcher' || a.kind === 'disturbance')) {
-      house.setRoomOmen({ kind: a.kind, key: a.key, spot: watcherSpot() }, endOmen);
-    } else {
-      house.setRoomOmen(null);
-    }
-  }, [omens.active, house, endOmen]);
-  useEffect(() => () => house.setRoomOmen(null), [house]);
-  const gameOmen = useMemo<GameOmen | null>(
-    () => (omens.active?.kind === 'possession' ? { kind: 'possession', key: omens.active.key } : null),
-    [omens.active],
-  );
 
   const onPhaseChange = useCallback(
     (next: GamePhase, result?: GameResult) => {

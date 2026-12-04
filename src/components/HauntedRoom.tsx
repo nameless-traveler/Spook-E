@@ -29,6 +29,7 @@ export function HauntedRoom({ scene, doorway, outside, edge, disturbed = false, 
         <>
           <div className="moon-shaft" />
           <div className="wainscot" />
+          <div className="room-shade" />
           <ParlourWindow>{outside}</ParlourWindow>
           <Portrait />
           <div className="doorway">

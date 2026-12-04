@@ -88,6 +88,7 @@ function Router() {
       games={games}
       scareCount={lib.ready ? lib.pool.length : null}
       greeting={greeting(memory)}
+      watched={!prologue}
       onPlay={(id) => setScreen({ name: 'game', id })}
       onCrypt={() => setScreen({ name: 'crypt' })}
       onSettings={() => setScreen({ name: 'settings' })}
@@ -125,8 +126,8 @@ function Router() {
       content = menu;
   }
 
-  // Omens only exist inside a game screen (GameScreen clears them when it leaves).
-  const omen = screen.name === 'game' ? roomOmen?.omen : undefined;
+  // Omens exist on the menu and inside game screens (each clears its omen when it leaves).
+  const omen = screen.name === 'game' || screen.name === 'menu' ? roomOmen?.omen : undefined;
   const watcher =
     omen?.kind === 'watcher' ? <Watcher key={omen.key} spot={omen.spot} onGone={roomOmen?.onGone ?? noop} /> : null;
 

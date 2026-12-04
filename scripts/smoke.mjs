@@ -69,6 +69,15 @@ try {
     await page.waitForTimeout(400);
     await shot('02-menu');
   });
+  await step('the window apparition stands outside on the menu (typing "omen")', async () => {
+    await page.mouse.move(700, 780);
+    await page.keyboard.type('omen');
+    const w = page.locator('[data-testid="watcher"].window');
+    await w.waitFor({ timeout: 2000 });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: join(outDir, '14-menu-apparition.png') });
+    await w.waitFor({ state: 'detached', timeout: 6000 });
+  });
   await step('chess setup and a first move', async () => {
     await page.getByRole('button', { name: /Haunted Chess/ }).click();
     await page.getByText('Prepare the séance').waitFor();

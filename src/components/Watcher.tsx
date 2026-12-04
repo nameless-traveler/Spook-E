@@ -7,7 +7,9 @@ const NOTICE_AFTER_MS = 900;
 
 /**
  * The Watcher: a figure that is only there while you are not looking at it (haunted-house R4).
- * Decorative: the room it lives in is aria-hidden and ignores the pointer.
+ * One component for the menu and every game. In the window it is a large, motionless shape behind
+ * the rain, revealed by a weak flicker of moonlight; in the doorway or at the screen edge it is a
+ * small pale figure. Decorative: the room it lives in is aria-hidden and ignores the pointer. No sound.
  */
 export function Watcher({ spot, onGone }: { spot: WatcherSpot; onGone: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -25,7 +27,7 @@ export function Watcher({ spot, onGone }: { spot: WatcherSpot; onGone: () => voi
       if (gone) return;
       gone = true;
       setFleeing(true);
-      timer = window.setTimeout(() => onGoneRef.current(), 450);
+      timer = window.setTimeout(() => onGoneRef.current(), 600);
     };
     const coarse = !window.matchMedia || window.matchMedia('(pointer: coarse)').matches;
     const touchTimer = coarse ? window.setTimeout(flee, WATCHER_TOUCH_MS) : 0;
@@ -43,6 +45,29 @@ export function Watcher({ spot, onGone }: { spot: WatcherSpot; onGone: () => voi
       window.clearTimeout(touchTimer);
     };
   }, []);
+
+  if (spot === 'window') {
+    return (
+      <div ref={ref} className={`watcher window${fleeing ? ' fleeing' : ''}`} data-testid="watcher">
+        <div className="window-flash" />
+        <svg className="apparition" viewBox="0 0 100 230" preserveAspectRatio="xMidYMax meet" focusable="false">
+          <defs>
+            <radialGradient id="apparition-eye">
+              <stop offset="0" stopColor="#dfe8ff" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#dfe8ff" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* a tall hooded shape standing close to the glass */}
+          <path
+            className="apparition-body"
+            d="M50 6 C 70 6, 80 24, 80 46 C 80 64, 74 74, 72 80 C 90 88, 100 110, 100 140 L 100 230 L 0 230 L 0 140 C 0 110, 10 88, 28 80 C 26 74, 20 64, 20 46 C 20 24, 30 6, 50 6 Z"
+          />
+          <circle cx="41" cy="50" r="2.6" fill="url(#apparition-eye)" opacity="0.32" />
+          <circle cx="59" cy="50" r="2.6" fill="url(#apparition-eye)" opacity="0.32" />
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div ref={ref} className={`watcher ${spot}${fleeing ? ' fleeing' : ''}`} data-testid="watcher">

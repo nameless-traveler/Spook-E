@@ -243,10 +243,32 @@
 .watcher svg { display: block; overflow: visible; }
 .watcher-body { fill: var(--wb); stroke: var(--ws); stroke-width: 1.2; }
 .watcher-eye { fill: var(--we); filter: drop-shadow(0 0 3px var(--we)); }
-.watcher.window { left: 20%; bottom: 10%; width: 60%; height: 44%; }
+/* The window apparition: about 3/4 of the glass, motionless behind the rain (rain layers sit in front).
+   A weak, local flicker of moonlight reveals it. ≤ 2 flickers per second, ~5 % of the screen, no sound. */
+.watcher.window { inset: 0; opacity: 1; animation: none; }
+.window-flash {
+  position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse 80% 60% at 55% 30%, rgba(200, 215, 245, 0.55), rgba(150, 170, 210, 0.2) 55%, rgba(120, 140, 180, 0.08));
+  animation: window-flash 3.8s linear forwards;
+}
+.apparition { position: absolute; left: 11%; bottom: 0; width: 78%; height: 88%; overflow: visible; opacity: 0; animation: apparition 3.8s linear forwards; }
+.apparition-body { fill: #020204; stroke: rgba(150, 170, 210, 0.16); stroke-width: 0.8; }
+@keyframes window-flash {
+  0% { opacity: 0; } 8% { opacity: 0.32; } 16% { opacity: 0.08; } 26% { opacity: 0.38; } 36% { opacity: 0.14; }
+  76% { opacity: 0.12; } 82% { opacity: 0.3; } 90% { opacity: 0.04; } 100% { opacity: 0; }
+}
+@keyframes apparition {
+  0% { opacity: 0; } 8% { opacity: 0.35; } 16% { opacity: 0.15; } 26% { opacity: 0.9; }
+  76% { opacity: 0.9; } 82% { opacity: 0.6; } 88% { opacity: 0.75; } 96%, 100% { opacity: 0; }
+}
+/* Looked at: one last weak flicker and it is gone (opacity only, no movement). */
+.watcher.window.fleeing .window-flash { animation: window-flee-flash 0.6s linear forwards; }
+.watcher.window.fleeing .apparition { animation: window-flee 0.6s linear forwards; }
+@keyframes window-flee-flash { 0% { opacity: 0.1; } 30% { opacity: 0.32; } 100% { opacity: 0; } }
+@keyframes window-flee { 0% { opacity: 0.9; } 30% { opacity: 0.5; } 45% { opacity: 0.7; } 100% { opacity: 0; } }
 .watcher.doorway { left: 14%; bottom: 0; width: 72%; height: 70%; --wb: rgba(205, 215, 230, 0.12); --ws: rgba(143, 255, 208, 0.22); --we: rgba(143, 255, 208, 0.9); }
 .watcher.edge { right: -30px; top: 0; width: 90px; height: 150px; --wb: rgba(205, 215, 230, 0.16); --ws: rgba(143, 255, 208, 0.25); --we: rgba(143, 255, 208, 0.9); }
-.watcher.fleeing { animation: none; opacity: 0; transform: translateX(16px); }
+.watcher.fleeing { animation: none; opacity: 0; }
 @keyframes watcher-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- the Disturbance: the lights gutter (fewer than 2 dips per second, darkening only) ---------- */
@@ -262,6 +284,20 @@
 @keyframes room-dim { 0% { opacity: 0; } 14% { opacity: 0.7; } 32% { opacity: 0.2; } 52% { opacity: 0.8; } 76% { opacity: 0.3; } 100% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .watcher.fleeing { transform: none; }
+  .window-flash { display: none; }
+  .apparition { animation: apparition-calm 3.8s ease-in-out forwards; }
+  .watcher.window.fleeing .apparition { animation: window-flee-calm 0.6s ease-out forwards; }
   .house-dim, .room-dim { display: none; }
 }
+@keyframes apparition-calm { 0% { opacity: 0; } 21%, 79% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes window-flee-calm { from { opacity: 0.85; } to { opacity: 0; } }
+
+/* ---------- a darker parlour while a game is played: light only around the table ---------- */
+.room-shade { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease;
+  background: radial-gradient(ellipse 40% 55% at 33% 60%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.64) 60%, rgba(0, 0, 0, 0.84) 100%); }
+.room.parlour.busy .room-shade { opacity: 1; }
+.room.parlour.busy .candle-glow { animation: none; opacity: 0.35; }
+.room.parlour.busy .moon-shaft { opacity: 0.35; }
+.room.parlour.busy .spectral-mist { opacity: 0.5; }
+.room.parlour.busy .parlour-window { box-shadow: 0 0 0 2px #0a0503, 0 20px 40px rgba(0, 0, 0, 0.7); }
+@media (prefers-reduced-motion: reduce) { .room-shade { transition: none; } }
