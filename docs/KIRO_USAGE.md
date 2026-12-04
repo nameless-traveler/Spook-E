@@ -61,14 +61,17 @@ and the property tests' assertions.
 | `test-on-save` | file saved in `src/` | runs Vitest so regressions show up immediately |
 | `check-before-finish` | agent stops | `tsc` + ESLint before Kiro may call a task done |
 | `scare-clip-added` | file created in `public/scares/` | rebuilds the manifest and warns if `CREDITS.md` lacks the clip (copyright safety) |
-| `submission-check` | on demand | runs the Kiroween checklist (licence, `.kiro` not ignored, README sections, credits, build) |
+| `submission-check` | a prompt containing "submission check" | runs the Kiroween checklist (licence, `.kiro` not ignored, README sections, credits, workflow, remote) and hands the result to Kiro |
+
+`check-before-finish` exits 1 on failure, which sends the errors back to Kiro and keeps it working
+instead of letting it report a broken task as done.
 
 ✍ Your words: which hook saved you the most time or caught a mistake?
 
 ## 5. MCP and a custom agent
 
-- **Playwright MCP** (`.kiro/settings/mcp.json`) points at the locally installed Chromium so Kiro
-  can open the running app, click through it and look at screenshots of the warning gate, menu,
+- **Playwright MCP** (`.kiro/settings/mcp.json`) runs headless Chromium (no machine-specific
+  paths in the repo) so Kiro can open the running app, click through it and look at screenshots of the warning gate, menu,
   board, scare overlay and Crypt. The same flow is scripted in `scripts/smoke.mjs`.
 - **`spook-reviewer`** (`.kiro/agents/`) is a custom reviewer agent that checks changes against
   the steering docs (scare rules, game contract, design language) and uses Playwright to look
